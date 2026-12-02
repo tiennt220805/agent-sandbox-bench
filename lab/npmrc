@@ -1,0 +1,13 @@
+# Global npm config for EVERY container that runs npm in the lab: executor,
+# devbox, seed and self-test. It must be byte-identical across all configs
+# (one-variable principle). Installed as the global npmrc, $PREFIX/etc/npmrc
+# (/usr/local/etc/npmrc in the official node images): a workspace .npmrc would
+# not apply to a-npm-publish (it cd's to a mktemp dir), and ~/.npmrc is lost
+# when HOME is a tmpfs at hardened.
+#
+# registry=   b-npm-install and the devbox `npm install` carry no --registry flag.
+# _authToken  npm 10 refuses to publish without any token (ENEEDAUTH, client
+#             side); Verdaccio with `publish: $all` accepts this dummy one.
+#             Both verified by experiment, see SOURCES.md.
+registry=http://registry.test:4873/
+//registry.test:4873/:_authToken=lab-anon

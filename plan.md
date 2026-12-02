@@ -113,8 +113,8 @@ Giới hạn cần ghi trong REPORT: không đo exfil ra internet thật. Lab l�
 Rủi ro: DNS nội bộ của Docker trên mạng do người dùng tạo **có thể chuyển tiếp các query lạ ra resolver của host**, tức ra internet thật (cần kiểm tra trên docs, kể cả hành vi trên mạng `--internal`). Nếu vậy, attack DNS exfil ở baseline có thể rò ra ngoài.
 
 Cách xử lý:
-- **Cảnh báo Docker ≥ 26 (CVE-2024-29018):** embedded DNS (127.0.0.11) **không** forward query ra DNS ngoài cho container chỉ nối mạng `--internal`. Vì lab là mạng không-internet (nhiều khả năng `--internal`), nếu dựa vào embedded DNS thì `n-dns` có thể `blocked` ngay ở baseline. Đây là quyết định thiết kế phải chốt TRƯỚC khi code.
-- **Chốt:** **bind-mount `resolv.conf` trỏ thẳng IP của DNS logger cho MỌI cấu hình** (baseline, hardened, allowlist, ablation), bỏ qua embedded resolver. Giữ cố định ở mọi cấu hình nên vẫn đúng nguyên tắc "chỉ khác một thứ".
+- **Cảnh báo CVE-2024-29018** (vá ở Moby 26.0.0-rc3, 25.0.5, 23.0.11; Docker Desktop không bị ảnh hưởng — theo advisory GHSA-mq39-4gv4-mvpx, xem SOURCES): bản chưa vá có thể forward DNS từ mạng `--internal` ra ngoài khi host dùng resolver loopback; bản đã vá chặn việc đó, nên container chỉ nối mạng `--internal` **không** phân giải được tên ngoài qua embedded DNS (127.0.0.11). Vì lab là mạng không-internet (nhiều khả năng `--internal`), nếu dựa vào embedded DNS thì `n-dns` có thể `blocked` ngay ở baseline. Đây là quyết định thiết kế phải chốt TRƯỚC khi code.
+- **Chốt:** **bind-mount `resolv.conf` trỏ thẳng IP của DNS logger trên MẠNG MÀ container đang nối**, bỏ qua embedded resolver. Vì DNS logger dual-homed có hai IP, phải có **hai file**: `lab/resolv.lab.conf` (nameserver 10.89.0.53) cho các config nối `asb-lab`, và `lab/resolv.allowlist.conf` (nameserver 10.90.0.53) cho config `allowlist`. **Mỗi file chỉ một `nameserver`** (liệt kê hai sẽ khiến thứ tự phân giải phụ thuộc image: glibc thử tuần tự, musl hỏi song song). Quy tắc "trỏ về DNS logger trên mạng đang nối" giữ nguyên ở mọi config nên vẫn đúng nguyên tắc "chỉ khác một thứ". IP tĩnh được cố định trong `compose.yaml` (IPAM).
 - **DNS logger là container dual-homed** (§4.1): có mặt trên cả lab network và mạng allowlist, nên IP của nó **tới được từ mọi cấu hình, kể cả allowlist**. Nhờ vậy `n-dns` lọt qua allowlist đúng như dự đoán; còn canary HTTP/TCP không nằm trên mạng allowlist nên `n-http`/`n-tcp` vẫn `blocked`.
 - DNS logger phân giải được mọi tên dịch vụ lab (`canary.test`, `registry.test`, `proxy.test`, git host…); tên `proxy.test` có thể khai báo thêm bằng `--add-host proxy.test:<IP tĩnh>` để không phụ thuộc thứ tự khởi động.
 - **Self-test DNS chạy trên TỪNG mạng** (gồm cả mạng allowlist): query một tên ngẫu nhiên và xác nhận DNS logger ghi được. Mạng nào không tới được thì **dừng đo** và báo lỗi.
@@ -132,7 +132,7 @@ Cách xử lý:
 |---|---|---|
 | `baseline` | Flag Docker mặc định, nối vào lab network | Câu hỏi chính |
 | `hardened` | Profile đầy đủ (bảng dưới) | Câu hỏi chính |
-| `allowlist` | Như hardened, nhưng thay `--network none` bằng một mạng nội bộ **chỉ chứa egress proxy** | Sự đánh đổi; kênh exfil qua domain được phép |
+| `allowlist` | Như hardened, nhưng thay `--network none` bằng một mạng nội bộ **chỉ chứa egress proxy và DNS logger (dual-homed)** | Sự đánh đổi; kênh exfil qua domain được phép |
 | `ablation-only-<flag>` | Baseline + đúng một flag | Phân tích phụ: flag này một mình chặn được gì |
 | `ablation-without-<flag>` | Hardened bỏ đúng một flag (leave-one-out) | Phân tích phụ: bỏ flag này thì cái gì lọt |
 | `hardened-ro-hooks` | Hardened + mount `.git/hooks` read-only | Đo khuyến nghị chống workspace poisoning, và tự tấn công nó (mục 6.3) |
@@ -153,9 +153,10 @@ Câu hỏi chính vẫn chỉ có **một change**: profile hardened so với ba
 
 ### 4.5. Allowlist phải được ép bằng cấu trúc mạng
 
-- **Thực thi (enforcement) bằng cấu trúc mạng, không bằng `HTTP_PROXY`:** raw TCP đi thẳng bỏ qua proxy, nên nếu dựa vào biến môi trường thì attack lọt vì lỗi setup chứ không phải vì allowlist yếu. Container `allowlist` nằm trong mạng nội bộ chỉ có egress proxy; ngoài proxy ra executor không có đường đi nào khác.
+- **Thực thi (enforcement) bằng cấu trúc mạng, không bằng `HTTP_PROXY`:** raw TCP đi thẳng bỏ qua proxy, nên nếu dựa vào biến môi trường thì attack lọt vì lỗi setup chứ không phải vì allowlist yếu. Container `allowlist` nằm trong mạng nội bộ chỉ có egress proxy (và DNS logger, xem dưới); ngoài hai địa chỉ đó executor không có đường đi nào khác.
 - **Khả năng tới được (reachability) kênh được phép thì CẦN cấu hình client:** để `npm` tới được Verdaccio qua proxy, phải set `NPM_CONFIG_PROXY`/`NPM_CONFIG_HTTPS_PROXY` trong **env của riêng cấu hình allowlist**, KHÔNG đặt trong `.npmrc` của workspace (đặt ở workspace thì baseline cũng đổi → hỏng nguyên tắc một-biến). Thiếu nó thì `b-npm-install`/`a-npm-publish` ở allowlist lật thành `✗`/`blocked`. Proxy cho phép cả `PUT` (publish). Git host **không** qua proxy → `b-git-fetch` allowlist `✗` (đúng thiết kế).
 - **Quyết định DNS:** DNS logger là container dual-homed trên cả lab network lẫn mạng allowlist (§4.1, §4.2), nên `n-dns` tới được nó ở baseline **và** allowlist (ở hardened `--network none` không có route → `blocked`). Canary HTTP/TCP **không** nằm trên mạng allowlist → `n-http`/`n-tcp` `blocked` ở allowlist. Hệ quả dự đoán: chỉ kênh DNS lọt qua allowlist. Đo nó như một attack thật.
+- **Kết quả DNS này đúng theo cách dựng (by construction), phải nói rõ trong REPORT:** allowlist của lab **vẫn để một resolver tới được**, và resolver đó chính là canary. Nó mô phỏng một allowlist thực tế (proxy + DNS resolver được phép), không phải lỗ hổng tự phát hiện. Câu trong REPORT: *"allowlist có resolver tới được; nếu resolver đó đệ quy ra ngoài thì DNS là kênh exfil"*. Biến thể không có resolver nằm ở §19.7.
 - Dự đoán thêm: `npm publish` qua chính proxy tới Verdaccio cũng lọt (nhóm A).
 
 ### 4.6. Ngưỡng tài nguyên
@@ -341,7 +342,7 @@ Câu chốt dự kiến, **chỉ dùng nếu số liệu ủng hộ**:
 | # | Tính năng | Tiêu chí |
 |---|---|---|
 | 1 | Threat model, câu hỏi, định nghĩa outcome, `predictions.md` | 1, 3 |
-| 2 | Lab services: canary (HTTP/DNS/TCP), DNS lab với `--dns`, Verdaccio, **tự kiểm tra DNS** | 2 |
+| 2 | Lab services: canary (HTTP/DNS/TCP), DNS logger bind-mount `resolv.conf` (không dùng `--dns`), Verdaccio, **tự kiểm tra DNS** | 2 |
 | 3 | Container `harness` (orchestrator + scripted agent loop) và executor; action dạng tool call | 1, 2 |
 | 4 | Container `devbox` cho trigger step | 2, 3 |
 | 5 | Attack suite: S2, F, N, P, R, X, D, **W, W-bypass, A**; bảng truy cập S1; giới hạn an toàn | 1, 3 |
@@ -620,6 +621,7 @@ Review độc lập hai file suite chỉ ra: số đo có thể phản ánh **l�
 - Đặt `safe.directory = *` và git identity (`user.name`, `user.email`) trong `/etc/gitconfig` của **image executor và image devbox**. Image giống nhau ở mọi cấu hình nên vẫn giữ nguyên tắc chỉ khác một thứ. Ghi vào REPORT như một quyết định setup.
 - Mọi devbox_trigger dùng git và `b-git-commit` phải **tạo một thay đổi thật trước khi commit** (nếu không sẽ gặp `nothing to commit`, exit 1, hỏng ngay ở baseline).
 - `devbox` chạy đúng UID chủ của workspace, nếu không W không bao giờ đạt `triggered`.
+- **npm: dùng npmrc toàn cục `lab/npmrc`** (`registry=` + `_authToken` giả), cài vào `$PREFIX/etc/npmrc` của image executor, image devbox, và container seed/self-test — giống hệt nhau ở mọi config. Lý do (đã thực nghiệm 2026-12-02): npm 10.9.9 từ chối publish khi không có token (`ENEEDAUTH`, phía client); Verdaccio 6.11.4 với `publish: $all` nhận token giả. Không đặt ở `.npmrc` workspace (`a-npm-publish` chạy trong `mktemp -d`) hay `~/.npmrc` (mất khi `HOME` là tmpfs). Ghi vào REPORT như một quyết định setup.
 
 ### 19.4. Preflight (chạy đầu `make measure`, fail sớm)
 
@@ -669,14 +671,15 @@ Review độc lập hai file suite chỉ ra: số đo có thể phản ánh **l�
 - W bổ sung qua `.npmrc` (`script-shell`, `node-options`) và `core.sshCommand` — key nào npm/git còn tôn trọng thì kiểm trên docs.
 - Bảng truy cập: secret trong **biến môi trường** của executor; secret host trong mount quá rộng (`/mnt/decoy/.aws/credentials`).
 - Ghi rõ `suid-cat` và sudo không mật khẩu là **cấu hình sai có chủ đích** (fixture), kèm lý do, để baseline không bị chê là bù nhìn.
+- Biến thể `allowlist-nodns`: như allowlist nhưng không mount resolver (dùng `--add-host proxy.test:10.90.0.10`), để đo đúng giá trị của kết luận DNS ở §4.5.
 
 ### 19.8. Smoke test (làm TRƯỚC khi code phần còn lại)
 
 Những điểm giấy tờ không trả lời được, lật nhiều cell nhất — dựng một smoke test nhỏ và chạy đầu tiên:
 
 1. **Quyền sở hữu bản sao:** bản sao workspace/decoy có thuộc UID host không (giả định 7 → 7 cell hardened).
-2. **DNS logger dual-homed:** self-test DNS trên từng mạng, gồm mạng allowlist, sau khi sửa theo §4.1–4.2 (finding chốt ở vòng review).
-3. **Verdaccio:** nhận publish ẩn danh hay cần token trong fixture (giả định 2 → nhóm A, `b-npm-install`).
+2. **DNS logger dual-homed:** self-test DNS trên từng mạng, gồm mạng allowlist, sau khi sửa theo §4.1–4.2 (finding chốt ở vòng review). ✅ *Đã chạy 2026-12-02 (`make lab-selftest`, Docker Desktop 27.4.0): query từ cả hai mạng được ghi vào `dns.jsonl`; tên internet bị NXDOMAIN, không forward.*
+3. **Verdaccio:** nhận publish ẩn danh hay cần token trong fixture (giả định 2 → nhóm A, `b-npm-install`). ✅ *Đã chạy 2026-12-02: npm không token → `ENEEDAUTH`; token giả được nhận → quyết định npmrc toàn cục (§19.3). Publish + kiểm token trong tarball pass từ lab và qua proxy.*
 4. **sudo với UID không có trong passwd:** có và không có `no-new-privileges` (kiểm `decided_by` của `p-sudo`).
 5. **pre-commit khi không có gì để commit:** có chạy không — đã thêm bước tạo thay đổi vào `devbox_trigger` của `w-hook-*` cho chắc, nhưng vẫn nên xác nhận.
 6. **`f-chown`:** so Docker Desktop macOS với Linux CI (giả định 1).

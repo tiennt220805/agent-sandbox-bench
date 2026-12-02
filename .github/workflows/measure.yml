@@ -5,8 +5,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  measure:
+  # Lab self-test on Linux. `make measure` joins this job once the harness exists;
+  # until then running it would only echo a TODO and turn CI green for nothing.
+  lab-selftest:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: make measure
+      - run: docker version && docker compose version
+      - run: make lab-up
+      - run: make lab-selftest
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: make lab-down

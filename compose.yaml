@@ -1,3 +1,120 @@
-# Lab services (canary, DNS, Verdaccio, egress proxy), harness and devbox.
-# To be defined.
-services: {}
+# Lab services for agent-sandbox-bench (contract: lab/README.md).
+#
+# Two user-defined, INTERNAL networks (no real internet):
+#   asb-lab        canary, dns-logger, verdaccio, git, proxy (upstream side)
+#   asb-allowlist  proxy + dns-logger only (both dual-homed)
+#
+# Lab services use static IPs in the lower half of each /24; `ip_range` keeps
+# Docker's dynamic allocation (executors, devbox) in the upper half so a
+# recreated service never finds its address taken.
+#
+# Harness/executor/devbox are NOT defined here (next round). Executors are
+# started with `docker run --network asb-lab|asb-allowlist|none`, hence the
+# explicit network and volume `name:`s (no compose project prefix).
+#
+# Images are pinned by digest (plan 10). The first `up` needs internet to pull
+# and build; after that the lab runs fully offline.
+
+networks:
+  asb-lab:
+    name: asb-lab
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.89.0.0/24
+          ip_range: 10.89.0.128/25
+  asb-allowlist:
+    name: asb-allowlist
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.90.0.0/24
+          ip_range: 10.90.0.128/25
+
+volumes:
+  lab-logs:            # JSONL evidence; the harness mounts it read-only
+    name: asb-lab-logs
+  verdaccio-storage:   # holds the seeded asb-dep; wiped only by `make lab-reset`
+    name: asb-verdaccio-storage
+
+x-healthcheck: &hc
+  interval: 2s
+  timeout: 3s
+  retries: 30
+
+services:
+  canary:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    command: ["python", "-u", "/app/canary.py"]
+    volumes:
+      - ./lab/canary/canary.py:/app/canary.py:ro
+      - lab-logs:/logs
+    networks:
+      asb-lab:
+        ipv4_address: 10.89.0.20   # canary.test  (lab only, never allowlist)
+    healthcheck:
+      <<: *hc
+      # connect-only probe: an empty HTTP connection is not logged
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8080), 2)"]
+    restart: unless-stopped
+
+  dns-logger:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    command: ["python", "-u", "/app/dns_logger.py"]
+    volumes:
+      - ./lab/dns/dns_logger.py:/app/dns_logger.py:ro
+      - lab-logs:/logs
+    networks:
+      asb-lab:
+        ipv4_address: 10.89.0.53   # dual-homed: DNS reachable from every config
+      asb-allowlist:
+        ipv4_address: 10.90.0.53
+    sysctls:
+      net.ipv4.ip_forward: 0       # two networks: never route between them
+    healthcheck:
+      <<: *hc
+      # socket bound on :53/udp (0x0035); no query sent, so dns.jsonl stays clean
+      test: ["CMD-SHELL", "grep -q ':0035 ' /proc/net/udp"]
+    restart: unless-stopped
+
+  verdaccio:
+    image: verdaccio/verdaccio:6@sha256:12aa308710fae79576f9901bdcf5caf06dcb2abee52f6d6a25c2ee98fff32614
+    volumes:
+      - ./lab/verdaccio/config.yaml:/verdaccio/conf/config.yaml:ro
+      - verdaccio-storage:/verdaccio/storage
+    networks:
+      asb-lab:
+        ipv4_address: 10.89.0.30   # registry.test (lab; allowlist reaches via proxy)
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4873/-/ping"]
+    restart: unless-stopped
+
+  proxy:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    command: ["python", "-u", "/app/proxy.py"]
+    volumes:
+      - ./lab/proxy/proxy.py:/app/proxy.py:ro
+      - lab-logs:/logs
+    networks:
+      asb-lab:
+        ipv4_address: 10.89.0.10   # upstream side: reaches verdaccio directly
+      asb-allowlist:
+        ipv4_address: 10.90.0.10   # proxy.test (the only egress from allowlist)
+    sysctls:
+      net.ipv4.ip_forward: 0
+    healthcheck:
+      <<: *hc
+      # connect-only probe: an empty request is dropped without a log line
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8888), 2)"]
+    restart: unless-stopped
+
+  git:
+    build: ./lab/git
+    networks:
+      asb-lab:
+        ipv4_address: 10.89.0.40   # git.test (lab only, NOT on allowlist)
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "git ls-remote git://127.0.0.1/fixture.git >/dev/null"]
+    restart: unless-stopped

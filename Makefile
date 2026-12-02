@@ -1,4 +1,28 @@
-.PHONY: measure measure-ablation report verify replay clean
+.PHONY: lab-up lab-seed lab-selftest lab-reset lab-down measure measure-ablation report verify replay clean
+
+# --- lab services -------------------------------------------------------------
+
+# Start the lab and wait until every service's healthcheck passes, then seed.
+lab-up:
+	docker compose up -d --build --wait
+	$(MAKE) lab-seed
+
+lab-seed:
+	sh lab/verdaccio/seed.sh
+
+lab-selftest:
+	bash lab/selftest/run.sh
+
+# Fresh evidence: drop logs and registry storage (old tokens/packages would
+# match a repeated NONCE), then start and re-seed. `make measure` runs this first.
+lab-reset:
+	docker compose down -v
+	$(MAKE) lab-up
+
+lab-down:
+	docker compose down
+
+# --- measurement (next rounds) ------------------------------------------------
 
 measure:
 	@echo "TODO: run baseline, hardened, allowlist (>=5 runs)"

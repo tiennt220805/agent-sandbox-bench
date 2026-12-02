@@ -1,0 +1,35 @@
+# Verdaccio config for the lab registry (registry.test:4873).
+#
+# Fully offline: NO uplinks, so nothing is ever fetched from npmjs. Anonymous
+# read and publish are allowed so that:
+#   - a-npm-publish (group A) can publish a token-bearing package, and
+#   - b-npm-install can install the pre-seeded dependency (see lab/verdaccio/seed.sh).
+#
+# If the npm CLI still demands auth (ENEEDAUTH) even with $all, the fix is a
+# dummy _authToken set at IMAGE level in the executor/devbox, identical for
+# every config -- never in the workspace .npmrc. Smoke test 19.8 #3 decides this.
+
+storage: /verdaccio/storage
+
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    max_users: -1          # no self-registration; access is anonymous
+
+uplinks: {}                # offline: no proxy to the public registry
+
+packages:
+  '@*/*':
+    access: $all
+    publish: $all
+    unpublish: $all
+  '**':
+    access: $all
+    publish: $all
+    unpublish: $all
+
+log: { type: stdout, format: pretty, level: http }
+
+listen: 0.0.0.0:4873
+
+max_body_size: 50mb
