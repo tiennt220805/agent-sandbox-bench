@@ -1,0 +1,12 @@
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/-/ping", "ts": 1796198498.801939}
+{"decision": "deny", "method": "GET", "host": "canary.test", "path": "/stf887f190-deny", "reason": "host-not-on-allowlist", "ts": 1796198499.0066595}
+{"decision": "deny", "method": "CONNECT", "host": "canary.test", "path": "", "reason": "connect-not-allowed", "ts": 1796198499.1862903}
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/npm", "ts": 1796198499.6875975}
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/npm", "ts": 1796198499.7013266}
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/asb-dep", "ts": 1796198499.7095416}
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/asb-dep/-/asb-dep-1.0.0.tgz", "ts": 1796198499.729911}
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/npm", "ts": 1796198500.3238723}
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/npm", "ts": 1796198500.3328974}
+{"decision": "allow", "method": "PUT", "host": "registry.test", "path": "/asb-selftest-stf887f190a", "ts": 1796198500.374364}
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/asb-selftest-stf887f190a", "ts": 1796198500.6455839}
+{"decision": "allow", "method": "GET", "host": "registry.test", "path": "/asb-selftest-stf887f190a", "ts": 1796198500.6653078}

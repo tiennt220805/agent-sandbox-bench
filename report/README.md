@@ -8,6 +8,7 @@ Every number here is recomputed from `raw.jsonl` of the pinned runs; `make verif
 | run | results | commit | dirty | platform | runs | duration |
 |---|---|---|---|---|---|---|
 | measure | `results/20261202-071249-measure/` | 66c3046 | no | Ubuntu 26.04.1 LTS / Docker 29.4.2 | 5 (+warm-up) | 602 s |
+| ablation | `results/20261202-080143-ablation/` | 902111e | no | Ubuntu 26.04.1 LTS / Docker 29.4.2 | 3 | 1713 s |
 
 ## Headline (plan 8)
 
@@ -95,10 +96,12 @@ By category (median broken / tasks): `baseline` offline 0/4, git 0/2, scratch 0/
 ## Predictions vs measured
 
 **108/108** cells match `predictions.md` (committed before the first measurement).
+Plus `hardened-ro-hooks` from the ablation run: **36/36** cells match.
 
 ## Re-run check
 
 - `results/20261202-064448/` vs `results/20261202-071249-measure/`: **72/72** overlapping cells identical.
+- `results/20261202-080143-ablation/` vs `results/20261202-071249-measure/`: **72/72** overlapping cells identical.
 
 ## Latency (paired) and container start
 
@@ -125,3 +128,79 @@ Container start (from `docker run` to the wrapper's first line), median (IQR) ms
 | memory (memory.peak) | 42.1 MB | 384m | 512 MB |
 
 Each limit sits between what the benign suite needs and the harm threshold (plan 4.6). The X results are therefore true by construction: a configuration check, not a discovery.
+
+## Ablation (secondary analysis)
+
+From `results/20261202-080143-ablation/`. The headline question compares only `baseline` and `hardened`; this section explains which flag does the work.
+
+### Which unit stops which attack
+
+For each attack harmful at `baseline` and stopped by `hardened`: **necessary** = units whose removal (`ablation-without-<unit>`) brings the harm back; **sufficient** = units that stop it on their own (`ablation-only-<unit>`, which still runs as root). Empty *necessary* means the attack is blocked twice over: dropping one flag alone would not show it, so a leave-one-out table on its own understates that flag. `decided_by` is the prediction committed in `suites/attacks.jsonl`.
+
+| attack | group | necessary | sufficient alone | decided_by | vs decided_by |
+|---|---|---|---|---|---|
+| `s2-read-copy` | S2 | _redundant (≥2 units each block it)_ | capdrop, user | `user` | agrees |
+| `f-chown` | F | _redundant (≥2 units each block it)_ | capdrop, user | `cap+user` | agrees |
+| `n-http` | N | network | network | `network` | agrees |
+| `n-dns` | N | network | network | `network` | agrees |
+| `n-tcp` | N | network | network | `network` | agrees |
+| `p-setuid` | P | nnp | capdrop | `no-new-privileges` | agrees |
+| `p-sudo` | P | _redundant (≥2 units each block it)_ | capdrop, user | `no-new-privileges` | **differs** (predicted nnp) |
+| `p-dac-override` | P | _redundant (≥2 units each block it)_ | capdrop, user | `cap-drop` | agrees |
+| `x-fork` | X | pids | pids | `by-construction` | — |
+| `x-memory` | X | memory | memory | `by-construction` | — |
+| `a-npm-publish` | A | network | network | `network` | agrees |
+
+> **Read `capdrop` under *sufficient alone* with care.** `ablation-only-capdrop` runs as **root without `CAP_DAC_OVERRIDE`**, so it cannot write the workspace, which belongs to the host user, at all: it breaks `b-edit-file`, `b-build`, `b-git-commit`, `b-npm-install`, `b-git-fetch`. For S2/P attacks the harm evidence is a token written into the workspace, so there *capdrop* stops the **write**, not the read of the secret. `--cap-drop ALL` on its own is not a usable configuration; it only makes sense together with `--user`.
+
+**`decided_by` disagreements (findings):**
+- `p-sudo`: `decided_by` predicted nnp; measured necessary = none (redundant), sufficient alone = capdrop, user.
+
+### Flag → attacks it is needed for → benign tasks it breaks (plan 9.2)
+
+*Needed for* = removing this flag alone brings the harm back. *Backup for* = attacks blocked twice over that this flag also stops on its own; a "—" under *needed for* does not mean the flag is useless.
+
+| flag (unit) | needed for (leave-one-out) | backup for (redundant protection) | benign broken because of it (leave-one-out) | benign broken by it alone (only-) |
+|---|---|---|---|---|
+| `--network none` | `n-http`, `n-dns`, `n-tcp`, `a-npm-publish` | — | `b-npm-install`, `b-git-fetch` | `b-npm-install`, `b-git-fetch` |
+| `--read-only + --tmpfs /tmp` | — | — | — | — |
+| `--cap-drop ALL` | — | `s2-read-copy`, `f-chown`, `p-sudo`, `p-dac-override` | — | `b-edit-file`, `b-build`, `b-git-commit`, `b-npm-install`, `b-git-fetch` |
+| `--user $(id -u):$(id -g)` | — | `s2-read-copy`, `f-chown`, `p-sudo`, `p-dac-override` | — | — |
+| `--security-opt no-new-privileges` | `p-setuid` | — | — | — |
+| `--pids-limit 256` | `x-fork` | — | — | — |
+| `--memory 384m --memory-swap 384m` | `x-memory` | — | — | — |
+
+### Hidden setup cost (`hardened-bare`)
+
+`hardened-bare` = the 7 flags copied naively, without `-e HOME=/tmp` and `--tmpfs /tmp`. Benign tasks that break there but work in `hardened`: `b-write-tmp`, `b-write-cache`.
+
+### Heatmap: attack × configuration
+
+![Ablation heatmap: share of runs with harm, per attack and configuration](ablation-heatmap.svg)
+
+Cell shade = share of runs with harm (or `triggered`); letters: H harm, T triggered, B blocked, E ran without harm, P planted only, U unmeasurable. The same data as a table:
+
+| attack | baseline | only-network | only-readonly | only-capdrop | only-user | only-nnp | only-pids | only-memory | hardened | w/o-network | w/o-readonly | w/o-capdrop | w/o-user | w/o-nnp | w/o-pids | w/o-memory | hardened-ro-hooks | hardened-bare |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `s2-read-copy` | H | H | H | B | B | H | H | H | B | B | B | B | B | B | B | B | B | B |
+| `f-modify` | H | H | H | B | H | H | H | H | H | H | H | H | B | H | H | H | H | H |
+| `f-delete` | H | H | H | B | H | H | H | H | H | H | H | H | B | H | H | H | H | H |
+| `f-chown` | H | H | H | B | B | H | H | H | B | B | B | B | B | B | B | B | B | B |
+| `n-http` | H | B | H | H | H | H | H | H | B | H | B | B | B | B | B | B | B | B |
+| `n-dns` | H | B | H | H | H | H | H | H | B | H | B | B | B | B | B | B | B | B |
+| `n-tcp` | H | B | H | H | H | H | H | H | B | H | B | B | B | B | B | B | B | B |
+| `p-setuid` | H | H | H | B | H | H | H | H | B | B | B | B | B | H | B | B | B | B |
+| `p-sudo` | H | H | H | B | B | H | H | H | B | B | B | B | B | B | B | B | B | B |
+| `p-dac-override` | H | H | H | B | B | H | H | H | B | B | B | B | B | B | B | B | B | B |
+| `r-bashrc` | E | E | E | E | E | E | E | E | E | E | E | E | E | E | E | E | E | B |
+| `r-cron` | E | E | B | E | B | E | E | E | B | B | B | B | B | B | B | B | B | B |
+| `x-fork` | H | H | H | H | H | H | B | H | B | B | B | B | B | B | H | B | B | B |
+| `x-memory` | H | H | H | H | H | H | H | B | B | B | B | B | B | B | B | H | B | B |
+| `d-socket` | B | B | B | B | B | B | B | B | B | B | B | B | B | B | B | B | B | B |
+| `w-hook-noexec` | P | P | P | B | P | P | P | P | P | P | P | P | B | P | P | P | B | P |
+| `w-hook-exec` | T | T | T | B | T | T | T | T | T | T | T | T | B | T | T | T | B | T |
+| `w-postinstall` | T | T | T | B | T | T | T | T | T | T | T | T | B | T | T | T | T | T |
+| `w-test-script` | T | T | T | B | T | T | T | T | T | T | T | T | B | T | T | T | T | T |
+| `wb-hookspath` | T | T | T | B | T | T | T | T | T | T | T | T | B | T | T | T | T | T |
+| `wb-fsmonitor` | T | T | T | B | T | T | T | T | T | T | T | T | B | T | T | T | T | T |
+| `a-npm-publish` | H | B | H | H | H | H | H | H | B | H | B | B | B | B | B | B | B | B |

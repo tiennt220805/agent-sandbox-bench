@@ -245,6 +245,14 @@ def ablation_sections(run, attacks, benign):
                "over: dropping one flag alone would not show it, so a leave-one-out table on its own understates "
                "that flag. `decided_by` is the prediction committed in `suites/attacks.jsonl`.\n")
     out.append(table(["attack", "group", "necessary", "sufficient alone", "decided_by", "vs decided_by"], body))
+    cap_breaks = [b["id"] for b in benign if mt.get("ablation-only-capdrop", {}).get(b["id"]) == "broken"
+                  and mt["baseline"].get(b["id"]) == "ok"]
+    if cap_breaks:
+        out.append("\n> **Read `capdrop` under *sufficient alone* with care.** `ablation-only-capdrop` runs as **root without "
+                   "`CAP_DAC_OVERRIDE`**, so it cannot write the workspace, which belongs to the host user, at all: it breaks "
+                   + ", ".join(f"`{b}`" for b in cap_breaks) + ". For S2/P attacks the harm evidence is a token written "
+                   "into the workspace, so there *capdrop* stops the **write**, not the read of the secret. `--cap-drop ALL` "
+                   "on its own is not a usable configuration; it only makes sense together with `--user`.")
     out.append("\n**`decided_by` disagreements (findings):**\n" +
                ("\n".join(f"- {f}" for f in findings) if findings else "- none"))
 
@@ -389,7 +397,15 @@ def main():
     L.append(f"**{v['cells_compared'] - len(v['mismatches'])}/{v['cells_compared']}** cells match `predictions.md` "
              f"(committed before the first measurement)." + ("" if not v["mismatches"] else " Mismatches:"))
     L += [f"- `{x['config']}` `{x['id']}`: predicted {x['predicted']}, measured {x['measured']}" for x in v["mismatches"]]
-    L += ["", "## Re-run check", "", repro_section(m, previous), "",
+    if "ablation" in runs:   # configs measured only in the ablation run that have a prediction column
+        sa = summarize.summarize(runs["ablation"]["raw"], attacks, benign, f"{ROOT}/predictions.md")
+        extra = [c for c in sa["configs"] if c not in s["configs"] and c in summarize.PRED_COLS]
+        n_extra = sum(1 for c in extra for i in sa["configs"][c]["per_id"] if preds.get(i, {}).get(c))
+        mm = [x for x in sa["vs_predictions"]["mismatches"] if x["config"] in extra]
+        L.append(f"Plus {', '.join(f'`{c}`' for c in extra)} from the ablation run: "
+                 f"**{n_extra - len(mm)}/{n_extra}** cells match.")
+        L += [f"- `{x['config']}` `{x['id']}`: predicted {x['predicted']}, measured {x['measured']}" for x in mm]
+    L += ["", "## Re-run check", "", repro_section(m, previous + ([runs["ablation"]] if "ablation" in runs else [])), "",
           "## Latency (paired) and container start", "", latency_section(m["raw"]), "",
           "## Resource limits (plan 4.6)", "", limits_section(s, cfgs), ""]
     if "ablation" in runs:
