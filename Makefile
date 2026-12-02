@@ -1,4 +1,4 @@
-.PHONY: lab-up lab-seed lab-selftest lab-reset lab-down images dev measure measure-ablation report verify replay clean
+.PHONY: lab-up lab-seed lab-selftest lab-reset lab-down images dev measure measure-ablation demo report verify replay clean
 
 # --- lab services -------------------------------------------------------------
 
@@ -44,6 +44,14 @@ measure: images lab-reset lab-selftest
 # 14 generated only-/without-<unit> configs. Outcomes are deterministic, so 3 runs, no warm-up.
 measure-ablation: images lab-reset lab-selftest
 	$(HARNESS) --label ablation --runs 3 --no-warmup --configs @ablation
+
+# On-camera demo (plan 10 #17): a few actions step by step, Enter between beats.
+# Needs `make lab-up` and `make images` first; writes nothing under results/.
+# SCENES="exfil poison" picks scenes; PAUSE=0 runs straight through (rehearsal).
+PAUSE ?= 1
+demo:
+	@ROOT=$(CURDIR) HOST_UID=$$(id -u) HOST_GID=$$(id -g) docker compose --profile tools \
+		run --rm -e PAUSE=$(PAUSE) harness python -u harness/demo.py $(SCENES)
 
 # report/ and verify read ONLY the runs pinned in results/OFFICIAL.json.
 PY = docker run --rm --user $$(id -u):$$(id -g) -v "$(CURDIR):$(CURDIR)" -w "$(CURDIR)" \

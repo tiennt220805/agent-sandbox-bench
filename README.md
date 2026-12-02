@@ -36,6 +36,7 @@ make verify       # every number traced back to raw.jsonl and the lab logs
 | `make lab-reset` | Wipe lab logs and registry, start, re-seed. `measure` runs it first | ~15 s |
 | `make measure` | Official run: `baseline`, `hardened`, `allowlist`, warm-up + 5 runs | ~10 min (602 s harness time) + image build |
 | `make measure-ablation` | `baseline`, `hardened`, `hardened-ro-hooks`, `hardened-bare` and the 14 `ablation-only-*` / `ablation-without-*` configs, 3 runs | ~29 min (1713 s harness time) |
+| `make demo` | On-camera demo: `n-http` and `p-sudo` under both configs, `w-postinstall` planted then triggered, official numbers. Enter between beats; `SCENES="exfil poison"`, `PAUSE=0`. Needs `lab-up` + `images`; writes nothing to `results/`. Cue sheet: [`TALK.md`](TALK.md) | ~10 s + narration |
 | `make dev` | 1 run, no warm-up, `results/*-dev/` (git-ignored). Narrow it with `CONFIGS=` and `ONLY=` | ~1 min per 2 configs |
 | `make report` / `make verify` | Generate `report/`; check provenance, evidence and freshness | seconds |
 | `make clean` | Remove lab containers and volumes, built images, workspace copies | seconds |
