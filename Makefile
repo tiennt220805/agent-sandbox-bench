@@ -38,7 +38,7 @@ dev: images
 
 # Official run (plan 4.7): fresh lab, DNS/reachability self-test, warm-up + 5 runs.
 measure: images lab-reset lab-selftest
-	$(HARNESS) --runs 5 --configs baseline,hardened
+	$(HARNESS) --label measure --runs 5 --configs baseline,hardened,allowlist
 
 measure-ablation:
 	@echo "TODO: run ablation configs and hardened-ro-hooks"

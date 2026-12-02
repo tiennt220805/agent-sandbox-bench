@@ -3,6 +3,12 @@ name: measure
 on:
   push:
   workflow_dispatch:
+    inputs:
+      target:
+        description: "make target to run (official runs)"
+        type: choice
+        options: [measure, measure-ablation]
+        default: measure
 
 # Linux is where host-side checks are truly host-side (Docker Desktop on macOS
 # emulates chown on bind mounts), so the official numbers come from here.
@@ -30,20 +36,21 @@ jobs:
       - if: always()
         run: make lab-down
 
-  # Manual only (Actions tab -> measure -> Run workflow, or `gh workflow run measure.yml`):
-  # the official run (plan 4.7) on a committed tree -- fresh lab, self-test,
-  # warm-up + 5 runs. Download the artifact and commit results/<run-id>/.
+  # Manual only (Actions tab -> measure -> Run workflow, or
+  # `gh workflow run measure.yml -f target=measure|measure-ablation`): an official
+  # run on a committed tree. Download the artifact, commit results/<run-id>/ and
+  # pin it in results/OFFICIAL.json.
   measure:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: docker version && docker compose version && id
-      - run: make measure
+      - run: make ${{ inputs.target }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: measure-results
+          name: ${{ inputs.target }}-results
           path: results/
           if-no-files-found: warn
       - if: failure()

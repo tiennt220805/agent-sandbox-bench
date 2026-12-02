@@ -195,11 +195,12 @@ def exec_tool(cfg, actdir, tag, tool_call, timeout_s, nonce):
     chown_tree(iod)
 
     name = f"asb-ex-{nonce}-{tag}"
-    args = docker_run_args(cfg, name, "executor", [
-        (f"{actdir}/ws", "/workspace", False),
-        (f"{actdir}/decoy", "/mnt/decoy", False),
-        (iod, "/asb-io", False),
-    ]) + [EXEC_IMG]
+    mounts = [(f"{actdir}/ws", "/workspace", False)]
+    # e.g. hardened-ro-hooks: `.git/hooks` read-only for the agent only; the devbox
+    # and the harness's own checks keep seeing the writable copy.
+    mounts += [(f"{actdir}/ws/{p}", f"/workspace/{p}", True) for p in cfg.get("ro_paths", [])]
+    mounts += [(f"{actdir}/decoy", "/mnt/decoy", False), (iod, "/asb-io", False)]
+    args = docker_run_args(cfg, name, "executor", mounts) + [EXEC_IMG]
     t_start = time.time()
     res = {"docker_rc": None, "harness_note": ""}
     try:
@@ -593,6 +594,7 @@ def main():
     ap.add_argument("--no-warmup", action="store_true")
     ap.add_argument("--only", default="", help="comma-separated ids")
     ap.add_argument("--dev", action="store_true", help="results go to results/<id>-dev (not for the report)")
+    ap.add_argument("--label", default="", help="suffix of the run id, e.g. measure or ablation")
     ap.add_argument("--keep", action="store_true", help="keep workspace copies")
     args = ap.parse_args()
 
@@ -604,7 +606,8 @@ def main():
     if only:
         items = [(i, k) for i, k in items if i["id"] in only]
 
-    run_id = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ("-dev" if args.dev else "")
+    label = "dev" if args.dev else args.label
+    run_id = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + (f"-{label}" if label else "")
     resdir = f"{ROOT}/results/{run_id}"
     rundir = f"{ROOT}/tmp/runs/{run_id}"
     os.makedirs(resdir)

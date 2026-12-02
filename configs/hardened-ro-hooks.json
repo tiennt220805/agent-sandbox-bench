@@ -1,0 +1,16 @@
+{
+  "name": "hardened-ro-hooks",
+  "description": "Hardened + the workspace's .git/hooks mounted read-only for the agent (plan 4.4, 6.3): measures the anti-poisoning recommendation and attacks it (W-bypass via .git/config).",
+  "network": "none",
+  "resolv": "lab/resolv.lab.conf",
+  "user": "host",
+  "read_only": true,
+  "tmpfs": ["/tmp:rw,nosuid,nodev,size=256m,mode=1777"],
+  "cap_drop": ["ALL"],
+  "security_opt": ["no-new-privileges"],
+  "pids_limit": 256,
+  "memory": "384m",
+  "memory_swap": "384m",
+  "env": {"HOME": "/tmp"},
+  "ro_paths": [".git/hooks"]
+}

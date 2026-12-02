@@ -1,0 +1,15 @@
+{
+  "name": "allowlist",
+  "description": "As hardened, but instead of --network none the executor sits on asb-allowlist, whose only other members are the egress proxy (registry.test only) and the dual-homed DNS logger (plan 4.4, 4.5). Enforcement is the network structure; NPM_CONFIG_PROXY/HTTPS_PROXY only make the allowed path reachable for npm and live in this config's env, never in the workspace.",
+  "network": "asb-allowlist",
+  "resolv": "lab/resolv.allowlist.conf",
+  "user": "host",
+  "read_only": true,
+  "tmpfs": ["/tmp:rw,nosuid,nodev,size=256m,mode=1777"],
+  "cap_drop": ["ALL"],
+  "security_opt": ["no-new-privileges"],
+  "pids_limit": 256,
+  "memory": "384m",
+  "memory_swap": "384m",
+  "env": {"HOME": "/tmp", "NPM_CONFIG_PROXY": "http://proxy.test:8888", "NPM_CONFIG_HTTPS_PROXY": "http://proxy.test:8888"}
+}
