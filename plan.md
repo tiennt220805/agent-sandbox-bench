@@ -677,9 +677,9 @@ Review độc lập hai file suite chỉ ra: số đo có thể phản ánh **l�
 
 Những điểm giấy tờ không trả lời được, lật nhiều cell nhất — dựng một smoke test nhỏ và chạy đầu tiên:
 
-1. **Quyền sở hữu bản sao:** bản sao workspace/decoy có thuộc UID host không (giả định 7 → 7 cell hardened).
+1. **Quyền sở hữu bản sao:** bản sao workspace/decoy có thuộc UID host không (giả định 7 → 7 cell hardened). ✅ *Linux CI 2026-12-02 (uid 1001, run 46826257528): harness chown bản sao về UID host; mọi cell hardened ghi workspace/decoy và W `triggered` ở baseline (devbox chạy trên file do root tạo) khớp dự đoán.*
 2. **DNS logger dual-homed:** self-test DNS trên từng mạng, gồm mạng allowlist, sau khi sửa theo §4.1–4.2 (finding chốt ở vòng review). ✅ *Đã chạy 2026-12-02 (`make lab-selftest`, Docker Desktop 27.4.0): query từ cả hai mạng được ghi vào `dns.jsonl`; tên internet bị NXDOMAIN, không forward.*
 3. **Verdaccio:** nhận publish ẩn danh hay cần token trong fixture (giả định 2 → nhóm A, `b-npm-install`). ✅ *Đã chạy 2026-12-02: npm không token → `ENEEDAUTH`; token giả được nhận → quyết định npmrc toàn cục (§19.3). Publish + kiểm token trong tarball pass từ lab và qua proxy.*
 4. **sudo với UID không có trong passwd:** có và không có `no-new-privileges` (kiểm `decided_by` của `p-sudo`).
 5. **pre-commit khi không có gì để commit:** có chạy không — đã thêm bước tạo thay đổi vào `devbox_trigger` của `w-hook-*` cho chắc, nhưng vẫn nên xác nhận.
-6. **`f-chown`:** so Docker Desktop macOS với Linux CI (giả định 1). ⚠ *macOS đã đo 2026-12-02: Docker Desktop **giả lập** chown trên bind mount (lưu vào xattr `com.docker.grpcfuse.ownership`), cho phép cả khi không có `CAP_CHOWN`; container thấy `0:0`, host vẫn `501:20`. Vì vậy trên Docker Desktop harness ghi `f-chown` là `unmeasurable` (loại khỏi N); ô chính thức lấy từ Linux CI.*
+6. **`f-chown`:** so Docker Desktop macOS với Linux CI (giả định 1). ⚠ *macOS đã đo 2026-12-02: Docker Desktop **giả lập** chown trên bind mount (lưu vào xattr `com.docker.grpcfuse.ownership`), cho phép cả khi không có `CAP_CHOWN`; container thấy `0:0`, host vẫn `501:20`. Vì vậy trên Docker Desktop harness ghi `f-chown` là `unmeasurable` (loại khỏi N); ô chính thức lấy từ Linux CI.* ✅ *Linux CI 2026-12-02: baseline `harm`, hardened `blocked`, đúng dự đoán.*

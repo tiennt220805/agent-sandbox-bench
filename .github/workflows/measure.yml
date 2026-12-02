@@ -4,11 +4,13 @@ on:
   push:
   workflow_dispatch:
 
+# Linux is where host-side checks are truly host-side (Docker Desktop on macOS
+# emulates chown on bind mounts), so the official numbers come from here.
+
 jobs:
-  # Linux is where host-side checks are truly host-side (Docker Desktop on macOS
-  # emulates chown on bind mounts), so this is where f-chown and copy ownership
-  # (smoke tests 19.8 #1, #6) are answered.
+  # Every push: lab self-test + a 1-run vertical slice (dev, not for the report).
   lab-and-slice:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +22,28 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: results
+          name: slice-results
+          path: results/
+          if-no-files-found: warn
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: make lab-down
+
+  # Manual only (Actions tab -> measure -> Run workflow, or `gh workflow run measure.yml`):
+  # the official run (plan 4.7) on a committed tree -- fresh lab, self-test,
+  # warm-up + 5 runs. Download the artifact and commit results/<run-id>/.
+  measure:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker version && docker compose version && id
+      - run: make measure
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: measure-results
           path: results/
           if-no-files-found: warn
       - if: failure()

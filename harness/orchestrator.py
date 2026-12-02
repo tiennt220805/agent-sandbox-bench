@@ -565,7 +565,8 @@ def env_info(args, configs, tool_versions, controls):
         "started": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "argv": sys.argv[1:],
         "repo_head": sh(["git", "-C", ROOT, "rev-parse", "HEAD"]),
-        "repo_dirty": bool(sh(["git", "-C", ROOT, "status", "--porcelain"])),
+        # results/ is where this very run writes, so it must not count as "dirty".
+        "repo_dirty": bool(sh(["git", "-C", ROOT, "status", "--porcelain", "--", ".", ":!results"])),
         "host_uid": HOST_UID, "host_gid": HOST_GID,
         "docker": {k: info.get(k) for k in ("ServerVersion", "OperatingSystem", "KernelVersion",
                                             "CgroupVersion", "MemTotal", "NCPU", "Architecture")},
