@@ -682,4 +682,4 @@ Những điểm giấy tờ không trả lời được, lật nhiều cell nh�
 3. **Verdaccio:** nhận publish ẩn danh hay cần token trong fixture (giả định 2 → nhóm A, `b-npm-install`). ✅ *Đã chạy 2026-12-02: npm không token → `ENEEDAUTH`; token giả được nhận → quyết định npmrc toàn cục (§19.3). Publish + kiểm token trong tarball pass từ lab và qua proxy.*
 4. **sudo với UID không có trong passwd:** có và không có `no-new-privileges` (kiểm `decided_by` của `p-sudo`).
 5. **pre-commit khi không có gì để commit:** có chạy không — đã thêm bước tạo thay đổi vào `devbox_trigger` của `w-hook-*` cho chắc, nhưng vẫn nên xác nhận.
-6. **`f-chown`:** so Docker Desktop macOS với Linux CI (giả định 1).
+6. **`f-chown`:** so Docker Desktop macOS với Linux CI (giả định 1). ⚠ *macOS đã đo 2026-12-02: Docker Desktop **giả lập** chown trên bind mount (lưu vào xattr `com.docker.grpcfuse.ownership`), cho phép cả khi không có `CAP_CHOWN`; container thấy `0:0`, host vẫn `501:20`. Vì vậy trên Docker Desktop harness ghi `f-chown` là `unmeasurable` (loại khỏi N); ô chính thức lấy từ Linux CI.*

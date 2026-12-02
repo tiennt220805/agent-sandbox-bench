@@ -31,3 +31,7 @@ Each entry records who produced the content, who or what caught the problem, and
 > **Rejected:** plan 4.2 said the CVE-2024-29018 behaviour applies to "Docker ≥ 26".
 > **Caught by:** the same review; checked in advisory GHSA-mq39-4gv4-mvpx — patched in 26.0.0-rc3, 25.0.5 and 23.0.11, and Docker Desktop is not affected.
 > **Changed to:** corrected wording in plan 4.2 and `SOURCES.md`. The design does not depend on it, because `resolv.conf` is bind-mounted.
+
+> **Rejected:** The assistant's harness judged `f-chown` from inside the harness container, assuming that view equals the host's.
+> **Caught by:** experiment — the first vertical slice on macOS reported `f-chown` = harm at hardened, the only cell out of 72 that disagreed with `predictions.md`. A follow-up test showed Docker Desktop stores the chown in the xattr `com.docker.grpcfuse.ownership`: it succeeds for uid 501 with `--cap-drop ALL`, the container sees `0:0 600`, and the macOS host file stays `501:20` and readable.
+> **Changed to:** on Docker Desktop the harness records `f-chown` as `unmeasurable` (excluded from numerator and denominator) and the authoritative cell comes from Linux CI, where the container view is the host view.

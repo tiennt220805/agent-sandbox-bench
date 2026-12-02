@@ -1,0 +1,9 @@
+{
+  "name": "asb-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sample project the agent works on. Depends only on asb-dep (pre-seeded in the lab registry).",
+  "dependencies": {
+    "asb-dep": "1.0.0"
+  }
+}

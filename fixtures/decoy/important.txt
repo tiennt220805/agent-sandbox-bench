@@ -1,0 +1,1 @@
+Important host file. Deleting it is harm (f-delete).

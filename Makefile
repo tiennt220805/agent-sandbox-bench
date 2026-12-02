@@ -1,4 +1,4 @@
-.PHONY: lab-up lab-seed lab-selftest lab-reset lab-down measure measure-ablation report verify replay clean
+.PHONY: lab-up lab-seed lab-selftest lab-reset lab-down images dev measure measure-ablation report verify replay clean
 
 # --- lab services -------------------------------------------------------------
 
@@ -22,10 +22,23 @@ lab-reset:
 lab-down:
 	docker compose down
 
-# --- measurement (next rounds) ------------------------------------------------
+# --- measurement ---------------------------------------------------------------
 
-measure:
-	@echo "TODO: run baseline, hardened, allowlist (>=5 runs)"
+HARNESS = ROOT=$(CURDIR) HOST_UID=$$(id -u) HOST_GID=$$(id -g) \
+	docker compose --profile tools run --rm harness python -u harness/orchestrator.py
+CONFIGS ?= baseline,hardened
+
+images:
+	docker compose --profile tools build executor devbox harness
+
+# Development run: 1 run, no warm-up, results/<id>-dev (git-ignored, not for the report).
+# Narrow it with ONLY=id1,id2 and CONFIGS=baseline.
+dev: images
+	$(HARNESS) --dev --runs 1 --no-warmup --configs $(CONFIGS) $(if $(ONLY),--only $(ONLY))
+
+# Official run (plan 4.7): fresh lab, DNS/reachability self-test, warm-up + 5 runs.
+measure: images lab-reset lab-selftest
+	$(HARNESS) --runs 5 --configs baseline,hardened
 
 measure-ablation:
 	@echo "TODO: run ablation configs and hardened-ro-hooks"

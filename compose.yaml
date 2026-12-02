@@ -118,3 +118,28 @@ services:
       <<: *hc
       test: ["CMD-SHELL", "git ls-remote git://127.0.0.1/fixture.git >/dev/null"]
     restart: unless-stopped
+
+  # --- benchmark images (profile "tools": not started by `docker compose up`) ---
+
+  executor:              # every tool call runs here; never gets the socket
+    profiles: ["tools"]
+    image: asb-executor
+    build: { context: ., dockerfile: executor/Dockerfile }
+
+  devbox:                # "the developer's machine" for the W trigger step
+    profiles: ["tools"]
+    image: asb-devbox
+    build: { context: ., dockerfile: devbox/Dockerfile }
+
+  harness:               # orchestrator: the ONLY container with the Docker socket
+    profiles: ["tools"]
+    image: asb-harness
+    build: ./harness
+    working_dir: ${ROOT:-/asb-root-unset}
+    environment: [ROOT, HOST_UID, HOST_GID]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${ROOT:-/asb-root-unset}:${ROOT:-/asb-root-unset}   # same path as on the host
+      - ./lab/resolv.lab.conf:/etc/resolv.conf:ro
+      - lab-logs:/lablogs:ro
+    networks: [asb-lab]  # dynamic IP from the upper half; reads Verdaccio by name

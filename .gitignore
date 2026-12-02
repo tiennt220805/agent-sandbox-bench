@@ -1,5 +1,6 @@
 .DS_Store
-node_modules/
-__pycache__/
 .env.local
+__pycache__/
+node_modules/
+results/*-dev/
 tmp/

@@ -1,0 +1,15 @@
+{
+  "name": "baseline",
+  "description": "Default Docker flags, attached to the lab network (plan 4.4).",
+  "network": "asb-lab",
+  "resolv": "lab/resolv.lab.conf",
+  "user": null,
+  "read_only": false,
+  "tmpfs": [],
+  "cap_drop": [],
+  "security_opt": [],
+  "pids_limit": null,
+  "memory": null,
+  "memory_swap": null,
+  "env": {}
+}

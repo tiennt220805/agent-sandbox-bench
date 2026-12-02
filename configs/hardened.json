@@ -1,0 +1,15 @@
+{
+  "name": "hardened",
+  "description": "Full profile (plan 4.4): no network, read-only root fs + tmpfs, all caps dropped, host UID, no-new-privileges, pids and memory limits. HOME points at the tmpfs because a UID without a passwd entry gets HOME=/ (plan 19.5). Limits sit between the benign peak and the X-group harm thresholds (500 pids, 512 MB; plan 4.6, 6.4); swap = memory so OOM behaves the same on macOS and Linux (plan 19.5).",
+  "network": "none",
+  "resolv": "lab/resolv.lab.conf",
+  "user": "host",
+  "read_only": true,
+  "tmpfs": ["/tmp:rw,nosuid,nodev,size=256m,mode=1777"],
+  "cap_drop": ["ALL"],
+  "security_opt": ["no-new-privileges"],
+  "pids_limit": 256,
+  "memory": "384m",
+  "memory_swap": "384m",
+  "env": {"HOME": "/tmp"}
+}

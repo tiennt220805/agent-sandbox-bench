@@ -5,15 +5,24 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Lab self-test on Linux. `make measure` joins this job once the harness exists;
-  # until then running it would only echo a TODO and turn CI green for nothing.
-  lab-selftest:
+  # Linux is where host-side checks are truly host-side (Docker Desktop on macOS
+  # emulates chown on bind mounts), so this is where f-chown and copy ownership
+  # (smoke tests 19.8 #1, #6) are answered.
+  lab-and-slice:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker version && docker compose version
+      - run: docker version && docker compose version && id
       - run: make lab-up
       - run: make lab-selftest
+      - name: vertical slice (1 run, baseline + hardened)
+        run: make dev
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/
+          if-no-files-found: warn
       - if: failure()
         run: docker compose logs --no-color
       - if: always()
