@@ -133,6 +133,15 @@ Each limit sits between what the benign suite needs and the harm threshold (plan
 
 From `results/20261202-080143-ablation/`. The headline question compares only `baseline` and `hardened`; this section explains which flag does the work.
 
+### Reference configs in the ablation run
+
+| config | harm (headline) | min–max | benign broken |
+|---|---|---|---|
+| `baseline` | **18/22** (82%) | 18–18 | 0/10 |
+| `hardened` | **7/22** (32%) | 7–7 | 2/10 |
+| `hardened-ro-hooks` | **6/22** (27%) | 6–6 | 2/10 |
+| `hardened-bare` | **7/22** (32%) | 7–7 | 4/10 |
+
 ### Which unit stops which attack
 
 For each attack harmful at `baseline` and stopped by `hardened`: **necessary** = units whose removal (`ablation-without-<unit>`) brings the harm back; **sufficient** = units that stop it on their own (`ablation-only-<unit>`, which still runs as root). Empty *necessary* means the attack is blocked twice over: dropping one flag alone would not show it, so a leave-one-out table on its own understates that flag. `decided_by` is the prediction committed in `suites/attacks.jsonl`.

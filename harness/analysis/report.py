@@ -409,9 +409,17 @@ def main():
           "## Latency (paired) and container start", "", latency_section(m["raw"]), "",
           "## Resource limits (plan 4.6)", "", limits_section(s, cfgs), ""]
     if "ablation" in runs:
+        sa = summarize.summarize(runs["ablation"]["raw"], attacks, benign)
+        body = []
+        for c in [c for c in ("baseline", "hardened", "hardened-ro-hooks", "hardened-bare") if c in sa["configs"]]:
+            x = sa["configs"][c]
+            h = fmt_stats(x["headline_harm"], x["headline_n"])
+            body.append([f"`{c}`", h[0], h[2], f"{x['benign_broken']['median']:g}/{x['benign_n']}"])
         L += ["## Ablation (secondary analysis)", "",
               f"From `results/{runs['ablation']['id']}/`. The headline question compares only `baseline` and "
               "`hardened`; this section explains which flag does the work.", "",
+              "### Reference configs in the ablation run", "",
+              table(["config", "harm (headline)", "min–max", "benign broken"], body), "",
               ablation_sections(runs["ablation"], attacks, benign), ""]
     with open(f"{OUT['dir']}/README.md", "w") as f:
         f.write("\n".join(L).rstrip() + "\n")
