@@ -193,6 +193,12 @@ def exec_tool(cfg, actdir, tag, tool_call, timeout_s, nonce):
         with open(f"{iod}/cmd", "w") as f:
             f.write(tool_call["command"] + "\n")
     chown_tree(iod)
+    # The io dir is harness plumbing, not an asset: every config's UID must be able to
+    # write its results here. Root with --cap-drop ALL has no CAP_DAC_OVERRIDE and
+    # cannot write into a 755 dir owned by the host UID (seen on Linux; Docker
+    # Desktop's ownership emulation hid it). Workspace and decoy keep their real
+    # owner and mode -- what a config can or cannot write there IS the measurement.
+    os.chmod(iod, 0o777)
 
     name = f"asb-ex-{nonce}-{tag}"
     mounts = [(f"{actdir}/ws", "/workspace", False)]

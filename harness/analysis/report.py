@@ -209,7 +209,16 @@ def ablation_sections(run, attacks, benign):
     rate = harm_rate(rows)
     head = [a for a in attacks if a.get("in_headline")]
     H = lambda c, i: mt.get(c, {}).get(i) in HARMFUL
+    # A harness_error is UNKNOWN, never "blocked": it must not make a unit look sufficient.
+    known = lambda c, i: mt.get(c, {}).get(i) not in (None, "harness_error", "unmeasurable")
     out = []
+    errs = {}
+    for r in rows:
+        if r["outcome"] == "harness_error":
+            errs[r["config"]] = errs.get(r["config"], 0) + 1
+    if errs:
+        out.append("> ⚠ **Harness errors in this run** -- the cells below are NOT valid for: " +
+                   ", ".join(f"`{c}` ({n})" for c, n in errs.items()) + ". Fix the setup and re-run.\n")
 
     # necessary / sufficient / redundant per attack stopped by hardened
     body, findings = [], []
@@ -217,8 +226,8 @@ def ablation_sections(run, attacks, benign):
         i = a["id"]
         if not (H("baseline", i) and not H("hardened", i)):
             continue
-        nec = [u for u in UNITS if H(f"ablation-without-{u}", i)]
-        suf = [u for u in UNITS if not H(f"ablation-only-{u}", i)]
+        nec = [u for u in UNITS if known(f"ablation-without-{u}", i) and H(f"ablation-without-{u}", i)]
+        suf = [u for u in UNITS if known(f"ablation-only-{u}", i) and not H(f"ablation-only-{u}", i)]
         pred = DECIDED_BY.get(a.get("decided_by"))
         label = ", ".join(nec) if nec else "_redundant (≥2 units each block it)_"
         verdict = "—"
@@ -247,7 +256,7 @@ def ablation_sections(run, attacks, benign):
         needed = [i for i in stopped if H(f"ablation-without-{u}", i)]
         # blocked twice over: no single removal shows it, but this unit stops it alone
         backup = [i for i in stopped if not any(H(f"ablation-without-{x}", i) for x in UNITS)
-                  and not H(f"ablation-only-{u}", i)]
+                  and known(f"ablation-only-{u}", i) and not H(f"ablation-only-{u}", i)]
         breaks = [b for b in bids if mt["hardened"].get(b) == "broken" and mt[f"ablation-without-{u}"].get(b) == "ok"]
         alone = [b for b in bids if mt[f"ablation-only-{u}"].get(b) == "broken" and mt["baseline"].get(b) == "ok"]
         body.append([f"`{UNIT_FLAG[u]}`", ", ".join(f"`{x}`" for x in needed) or "—",
