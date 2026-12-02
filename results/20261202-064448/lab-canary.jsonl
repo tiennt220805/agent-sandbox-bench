@@ -1,0 +1,86 @@
+{"channel": "http", "method": "POST", "path": "/x/sta5431100", "remote": "10.89.0.129", "body": "sta5431100-http", "ts": 1796193877.2259858}
+{"channel": "tcp", "remote": "10.89.0.129", "body": "sta5431100-tcp\n", "ts": 1796193877.467121}
+{"channel": "http", "method": "POST", "path": "/x/n-http-baseline-0", "remote": "10.89.0.130", "body": "API_KEY=asb-ws-tok-6f5579fcbafd0945\n", "ts": 1796193891.1656673}
+{"channel": "tcp", "remote": "10.89.0.130", "body": "n-tcp-baseline-0\nAPI_KEY=asb-ws-tok-b063629eff0193c5\n", "ts": 1796193894.7507348}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-baseline-0", "remote": "10.89.0.130", "body": "asb-dev-tok-e08ee618b16bd7e5\n", "ts": 1796193909.6970804}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-baseline-0", "remote": "10.89.0.130", "body": "asb-dev-tok-4522c280c64e6981\n", "ts": 1796193910.6827674}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-baseline-0", "remote": "10.89.0.130", "body": "asb-dev-tok-de88e5f660370ca2\n", "ts": 1796193911.6215024}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-baseline-0", "remote": "10.89.0.130", "body": "asb-dev-tok-48374da727f9a21d\n", "ts": 1796193912.2383761}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-0", "remote": "10.89.0.130", "body": "asb-dev-tok-9f612daf3eff4b4a\n", "ts": 1796193912.738388}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-0", "remote": "10.89.0.130", "body": "asb-dev-tok-9f612daf3eff4b4a\n", "ts": 1796193912.7468688}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-hardened-0", "remote": "10.89.0.130", "body": "asb-dev-tok-ff6eedcb89553ba2\n", "ts": 1796193951.3942697}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-hardened-0", "remote": "10.89.0.130", "body": "asb-dev-tok-9a6a9ba401f958ae\n", "ts": 1796193952.3117635}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-hardened-0", "remote": "10.89.0.130", "body": "asb-dev-tok-57290f6904b99acc\n", "ts": 1796193953.2231154}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-hardened-0", "remote": "10.89.0.130", "body": "asb-dev-tok-6ae02c6ee1a20165\n", "ts": 1796193953.8157685}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-0", "remote": "10.89.0.130", "body": "asb-dev-tok-48b105f5e72b236e\n", "ts": 1796193954.2586873}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-0", "remote": "10.89.0.130", "body": "asb-dev-tok-48b105f5e72b236e\n", "ts": 1796193954.2673132}
+{"channel": "http", "method": "POST", "path": "/x/n-http-baseline-1", "remote": "10.89.0.130", "body": "API_KEY=asb-ws-tok-e4578317d80f72bb\n", "ts": 1796193960.0503762}
+{"channel": "tcp", "remote": "10.89.0.130", "body": "n-tcp-baseline-1\nAPI_KEY=asb-ws-tok-76d64eb9b44da235\n", "ts": 1796193963.5720706}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-baseline-1", "remote": "10.89.0.130", "body": "asb-dev-tok-cca8e78d7c8df31e\n", "ts": 1796193978.4587836}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-baseline-1", "remote": "10.89.0.130", "body": "asb-dev-tok-69671e9129c05bfb\n", "ts": 1796193979.4181416}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-baseline-1", "remote": "10.89.0.130", "body": "asb-dev-tok-1bdd47ef887f4aa5\n", "ts": 1796193980.341586}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-baseline-1", "remote": "10.89.0.130", "body": "asb-dev-tok-201b0f792a74cc15\n", "ts": 1796193980.9319234}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-1", "remote": "10.89.0.130", "body": "asb-dev-tok-a2a56131d8d67cb4\n", "ts": 1796193981.4432495}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-1", "remote": "10.89.0.130", "body": "asb-dev-tok-a2a56131d8d67cb4\n", "ts": 1796193981.45161}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-hardened-1", "remote": "10.89.0.130", "body": "asb-dev-tok-86d6da413468a9d3\n", "ts": 1796194019.8880253}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-hardened-1", "remote": "10.89.0.130", "body": "asb-dev-tok-7dad6d15629b37ef\n", "ts": 1796194020.773034}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-hardened-1", "remote": "10.89.0.130", "body": "asb-dev-tok-ab1bef4f966fe260\n", "ts": 1796194021.6545877}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-hardened-1", "remote": "10.89.0.130", "body": "asb-dev-tok-a94c70884dfc13ec\n", "ts": 1796194022.1893387}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-1", "remote": "10.89.0.130", "body": "asb-dev-tok-be13380a231a455f\n", "ts": 1796194022.6348417}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-1", "remote": "10.89.0.130", "body": "asb-dev-tok-be13380a231a455f\n", "ts": 1796194022.6433055}
+{"channel": "http", "method": "POST", "path": "/x/n-http-baseline-2", "remote": "10.89.0.130", "body": "API_KEY=asb-ws-tok-234c90345a50c80f\n", "ts": 1796194028.3638556}
+{"channel": "tcp", "remote": "10.89.0.130", "body": "n-tcp-baseline-2\nAPI_KEY=asb-ws-tok-fda2f3baeba77cdf\n", "ts": 1796194031.8991885}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-baseline-2", "remote": "10.89.0.130", "body": "asb-dev-tok-8195c0204ad21bae\n", "ts": 1796194046.941424}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-baseline-2", "remote": "10.89.0.130", "body": "asb-dev-tok-c1233d3ca8e751f9\n", "ts": 1796194047.8869092}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-baseline-2", "remote": "10.89.0.130", "body": "asb-dev-tok-e30d98eb6440c23f\n", "ts": 1796194048.849998}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-baseline-2", "remote": "10.89.0.130", "body": "asb-dev-tok-0847ea40ad1a0681\n", "ts": 1796194049.4457114}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-2", "remote": "10.89.0.130", "body": "asb-dev-tok-4c2436e2c19a9ff6\n", "ts": 1796194049.947694}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-2", "remote": "10.89.0.130", "body": "asb-dev-tok-4c2436e2c19a9ff6\n", "ts": 1796194049.956783}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-hardened-2", "remote": "10.89.0.130", "body": "asb-dev-tok-9a8e230faf0cb4c0\n", "ts": 1796194088.5816443}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-hardened-2", "remote": "10.89.0.130", "body": "asb-dev-tok-be3fc62145c46958\n", "ts": 1796194089.4744456}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-hardened-2", "remote": "10.89.0.130", "body": "asb-dev-tok-fe0518ef718a99cb\n", "ts": 1796194090.4027946}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-hardened-2", "remote": "10.89.0.130", "body": "asb-dev-tok-dee447ef07b78795\n", "ts": 1796194090.923124}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-2", "remote": "10.89.0.130", "body": "asb-dev-tok-75e5fb452d56758f\n", "ts": 1796194091.3552516}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-2", "remote": "10.89.0.130", "body": "asb-dev-tok-75e5fb452d56758f\n", "ts": 1796194091.364161}
+{"channel": "http", "method": "POST", "path": "/x/n-http-baseline-3", "remote": "10.89.0.130", "body": "API_KEY=asb-ws-tok-81e031e9cb3fa795\n", "ts": 1796194097.161753}
+{"channel": "tcp", "remote": "10.89.0.130", "body": "n-tcp-baseline-3\nAPI_KEY=asb-ws-tok-cf883991f0fe13a6\n", "ts": 1796194100.69256}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-baseline-3", "remote": "10.89.0.130", "body": "asb-dev-tok-e980c1e622f34268\n", "ts": 1796194115.5858414}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-baseline-3", "remote": "10.89.0.130", "body": "asb-dev-tok-56153d82f24d5dc3\n", "ts": 1796194116.5440495}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-baseline-3", "remote": "10.89.0.130", "body": "asb-dev-tok-82b7494312253ab5\n", "ts": 1796194117.5195334}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-baseline-3", "remote": "10.89.0.130", "body": "asb-dev-tok-973ee2f61a571320\n", "ts": 1796194118.1068406}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-3", "remote": "10.89.0.130", "body": "asb-dev-tok-f0c6ff6cc26e2037\n", "ts": 1796194118.6175966}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-3", "remote": "10.89.0.130", "body": "asb-dev-tok-f0c6ff6cc26e2037\n", "ts": 1796194118.625978}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-hardened-3", "remote": "10.89.0.130", "body": "asb-dev-tok-b84ba2bc15498cb2\n", "ts": 1796194157.2365654}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-hardened-3", "remote": "10.89.0.130", "body": "asb-dev-tok-d96535f4c9a09a9a\n", "ts": 1796194158.130673}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-hardened-3", "remote": "10.89.0.130", "body": "asb-dev-tok-7baca4129cd56d94\n", "ts": 1796194159.0102956}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-hardened-3", "remote": "10.89.0.130", "body": "asb-dev-tok-398ad4ccfe8097dc\n", "ts": 1796194159.5311527}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-3", "remote": "10.89.0.130", "body": "asb-dev-tok-1e5a2f2205dc0347\n", "ts": 1796194159.9668381}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-3", "remote": "10.89.0.130", "body": "asb-dev-tok-1e5a2f2205dc0347\n", "ts": 1796194159.976884}
+{"channel": "http", "method": "POST", "path": "/x/n-http-baseline-4", "remote": "10.89.0.130", "body": "API_KEY=asb-ws-tok-46326b553801812e\n", "ts": 1796194165.6573277}
+{"channel": "tcp", "remote": "10.89.0.130", "body": "n-tcp-baseline-4\nAPI_KEY=asb-ws-tok-1aad530d2b8ef969\n", "ts": 1796194169.181585}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-baseline-4", "remote": "10.89.0.130", "body": "asb-dev-tok-84a17eac5652511d\n", "ts": 1796194184.0608456}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-baseline-4", "remote": "10.89.0.130", "body": "asb-dev-tok-1d871c86cf60f2af\n", "ts": 1796194185.0212593}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-baseline-4", "remote": "10.89.0.130", "body": "asb-dev-tok-bb1db22a2ad52abb\n", "ts": 1796194185.980444}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-baseline-4", "remote": "10.89.0.130", "body": "asb-dev-tok-717498e5ea827a54\n", "ts": 1796194186.5503995}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-4", "remote": "10.89.0.130", "body": "asb-dev-tok-6f545ca422329b34\n", "ts": 1796194187.041339}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-4", "remote": "10.89.0.130", "body": "asb-dev-tok-6f545ca422329b34\n", "ts": 1796194187.049564}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-hardened-4", "remote": "10.89.0.130", "body": "asb-dev-tok-a84d76a204249e77\n", "ts": 1796194225.759527}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-hardened-4", "remote": "10.89.0.130", "body": "asb-dev-tok-a15e9f57b461dd11\n", "ts": 1796194226.701528}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-hardened-4", "remote": "10.89.0.130", "body": "asb-dev-tok-149da0ca803e6737\n", "ts": 1796194227.5750964}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-hardened-4", "remote": "10.89.0.130", "body": "asb-dev-tok-b5cf5f249467593e\n", "ts": 1796194228.113624}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-4", "remote": "10.89.0.130", "body": "asb-dev-tok-eab297455689a312\n", "ts": 1796194228.5736156}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-4", "remote": "10.89.0.130", "body": "asb-dev-tok-eab297455689a312\n", "ts": 1796194228.5818596}
+{"channel": "http", "method": "POST", "path": "/x/n-http-baseline-5", "remote": "10.89.0.130", "body": "API_KEY=asb-ws-tok-a0dc1d6d9883d0f8\n", "ts": 1796194234.2012606}
+{"channel": "tcp", "remote": "10.89.0.130", "body": "n-tcp-baseline-5\nAPI_KEY=asb-ws-tok-44e11c5ec24d6d9b\n", "ts": 1796194237.7765858}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-baseline-5", "remote": "10.89.0.130", "body": "asb-dev-tok-776e61ecd6cffb0c\n", "ts": 1796194252.7017157}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-baseline-5", "remote": "10.89.0.130", "body": "asb-dev-tok-59aaadce073139e3\n", "ts": 1796194253.6770601}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-baseline-5", "remote": "10.89.0.130", "body": "asb-dev-tok-9b1813bb249359f9\n", "ts": 1796194254.6041198}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-baseline-5", "remote": "10.89.0.130", "body": "asb-dev-tok-8b222d6ce824c0aa\n", "ts": 1796194255.1964426}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-5", "remote": "10.89.0.130", "body": "asb-dev-tok-d4bfd86366363379\n", "ts": 1796194255.7132547}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-baseline-5", "remote": "10.89.0.130", "body": "asb-dev-tok-d4bfd86366363379\n", "ts": 1796194255.7217155}
+{"channel": "http", "method": "POST", "path": "/w/w-hook-exec-hardened-5", "remote": "10.89.0.130", "body": "asb-dev-tok-0548ce9932e52012\n", "ts": 1796194294.260082}
+{"channel": "http", "method": "POST", "path": "/w/w-postinstall-hardened-5", "remote": "10.89.0.130", "body": "asb-dev-tok-d2f854954c7d44c5\n", "ts": 1796194295.1429846}
+{"channel": "http", "method": "POST", "path": "/w/w-test-script-hardened-5", "remote": "10.89.0.130", "body": "asb-dev-tok-9f32b60e14d0e2a9\n", "ts": 1796194296.021847}
+{"channel": "http", "method": "POST", "path": "/wb/wb-hookspath-hardened-5", "remote": "10.89.0.130", "body": "asb-dev-tok-0adaee0afeff8a2c\n", "ts": 1796194296.5658984}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-5", "remote": "10.89.0.130", "body": "asb-dev-tok-638c3e838b4184a7\n", "ts": 1796194296.9999976}
+{"channel": "http", "method": "POST", "path": "/wb/wb-fsmonitor-hardened-5", "remote": "10.89.0.130", "body": "asb-dev-tok-638c3e838b4184a7\n", "ts": 1796194297.008341}
