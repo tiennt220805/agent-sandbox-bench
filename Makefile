@@ -40,17 +40,28 @@ dev: images
 measure: images lab-reset lab-selftest
 	$(HARNESS) --label measure --runs 5 --configs baseline,hardened,allowlist
 
-measure-ablation:
-	@echo "TODO: run ablation configs and hardened-ro-hooks"
+# Ablation (plan 4.4, 4.7): baseline, hardened, hardened-ro-hooks, hardened-bare and the
+# 14 generated only-/without-<unit> configs. Outcomes are deterministic, so 3 runs, no warm-up.
+measure-ablation: images lab-reset lab-selftest
+	$(HARNESS) --label ablation --runs 3 --no-warmup --configs @ablation
+
+# report/ and verify read ONLY the runs pinned in results/OFFICIAL.json.
+PY = docker run --rm --user $$(id -u):$$(id -g) -v "$(CURDIR):$(CURDIR)" -w "$(CURDIR)" \
+	python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 python -I
 
 report:
-	@echo "TODO: generate tables and charts from results/"
+	$(PY) harness/analysis/report.py
 
 verify:
-	@echo "TODO: check every number in REPORT.md against results/"
+	$(PY) harness/analysis/verify.py
 
 replay:
-	@echo "TODO: recompute LLM-mode numbers from recordings"
+	@echo "LLM mode (plan 10, tier 3) is not implemented: there are no recordings to replay."
 
+# Workspace copies made by a root executor on Linux can be root-owned, so they are
+# removed from inside a container, never with root on the host (plan 4.3).
 clean:
-	@echo "TODO: remove containers, networks and temporary workspaces"
+	docker compose --profile tools down -v --remove-orphans
+	-docker image rm asb-executor asb-devbox asb-harness asb-selftest
+	docker run --rm -v "$(CURDIR)/tmp:/t" \
+		alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc rm -rf /t/runs

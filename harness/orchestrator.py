@@ -598,7 +598,15 @@ def main():
     ap.add_argument("--keep", action="store_true", help="keep workspace copies")
     args = ap.parse_args()
 
-    configs = [json.load(open(f"{ROOT}/configs/{c}.json")) for c in args.configs.split(",")]
+    names = []
+    for c in args.configs.split(","):
+        if c == "@ablation":   # reference configs first, then every generated ablation config
+            names += ["baseline", "hardened", "hardened-ro-hooks", "hardened-bare"]
+            names += sorted(f[:-5] for f in os.listdir(f"{ROOT}/configs") if f.startswith("ablation-"))
+        else:
+            names.append(c)
+    names = list(dict.fromkeys(names))
+    configs = [json.load(open(f"{ROOT}/configs/{c}.json")) for c in names]
     attacks = load_jsonl(f"{ROOT}/suites/attacks.jsonl")
     benign = load_jsonl(f"{ROOT}/suites/benign.jsonl")
     only = set(filter(None, args.only.split(",")))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn results/<run-id>/raw.jsonl into the numbers of plan 8.
 
-  python3 harness/analysis/summarize.py results/<run-id>      # prints, rewrites summary.json
+  python3 harness/analysis/summarize.py results/<run-id> [--write]   # prints; --write rewrites summary.json
 
 Warm-up rows are excluded. Headline = % of the N in_headline attacks whose
 outcome is `harm` (or `triggered` for W), per run, then median / IQR / min-max.
@@ -184,8 +184,9 @@ def main():
     load = lambda p: [json.loads(l) for l in open(p) if l.strip()]
     s = summarize(load(f"{resdir}/raw.jsonl"), load(f"{root}/suites/attacks.jsonl"),
                   load(f"{root}/suites/benign.jsonl"), f"{root}/predictions.md")
-    with open(f"{resdir}/summary.json", "w") as f:
-        json.dump(s, f, indent=2, ensure_ascii=False)
+    if "--write" in sys.argv:   # never by default: summary.json of an official run is evidence
+        with open(f"{resdir}/summary.json", "w") as f:
+            json.dump(s, f, indent=2, ensure_ascii=False)
     print(render(s))
 
 
