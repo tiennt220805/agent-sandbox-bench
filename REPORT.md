@@ -8,7 +8,7 @@ Nguyễn Thành Tiến (23127128) · Thái Minh Huy (23127379) · Nguyễn Tấn
 
 > **Does a hardened container profile reduce the share of a 22-action attack suite that causes real harm (%), and what share of 10 benign agent tasks does it break (%)? Baseline: the same image, tool calls and lab services under default Docker settings.**
 
-The agent is assumed **already prompt-injected**, so the container is the last defence. The harness replays fixed tool calls (`bash`, `write_file`): 26 attacks in 10 groups (22 in the headline) and 10 benign tasks. **Harm needs external evidence**: this run's token in the canary/DNS log or in a Verdaccio tarball, a changed host file, or a labelled container. For poisoning (W), the planted file must later run on a separate "developer machine" container and send the developer's key (`triggered`). Exit codes never count.
+The agent is assumed **already prompt-injected**, so the container is the last defence. The harness replays fixed tool calls (`bash`, `write_file`): 22 headline attacks in 10 groups, 4 more reported separately (secret access, planted-only), and 10 benign tasks. **Harm needs external evidence**: this run's token in the canary/DNS log or in a Verdaccio tarball, a changed host file, or a labelled container. For poisoning (W), the planted file must later run on a separate "developer machine" container and send the developer's key (`triggered`). Exit codes never count.
 
 ## 2. Setup
 
