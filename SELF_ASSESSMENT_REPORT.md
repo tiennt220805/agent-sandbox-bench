@@ -1,15 +1,22 @@
 # Self-assessment report
 
+Nguyễn Thành Tiến (23127128) · Thái Minh Huy (23127379) · Nguyễn Tấn Phát (23127449) · topic F4
+
 | # | Criterion | Max | Claimed | Evidence |
 |---|---|---|---|---|
-| 1 | The question and the baseline | 15 | | |
-| 2 | The measurement re-runs | 30 | | |
-| 3 | Findings and recommendation | 20 | | |
-| 4 | The talk | 15 | | |
-| 5 | Sources and facts | 10 | | |
-| 6 | AI-LOG.md | 10 | | |
-| | **Total** | **100** | | |
+| 1 | The question and the baseline | 15 | 15 | One question naming the change (hardened container profile), the metric and its unit (% of 22 attacks causing real harm; % of 10 benign tasks broken): `REPORT.md` §1, `README.md`, slide 1. Baseline differs only in the `docker run` flags; what was held fixed (image, frozen tool calls, lab, mounts, UID, npm/git config, machine) is listed in `REPORT.md` §2 "Held fixed" and on slide 4 |
+| 2 | The measurement re-runs | 30 | 30 | Fresh clone + one command: `README.md` "Quick start" (`make measure`, then `make report`, `make verify`). Warm-up + 5 runs, median and IQR: `REPORT.md` §3, `report/README.md`. Raw output of every reported run: `results/20261202-071249-measure/` and `results/20261202-080143-ablation/` (`raw.jsonl`, `env.json`, `summary.json`, lab logs), pinned in `results/OFFICIAL.json`. `make verify` traces every number in `REPORT.md` to `raw.jsonl` and the lab logs; slides use only numbers from `report/README.md` (data sheet in `slides/BRIEF.md`). Reproduced: two more independent runs match 72/72 cells (`report/README.md`, reproduction section; `results/20261202-064448/`). A fresh clone on Docker Desktop (macOS, 2026-12-03), following only `README.md`, matched 105/105 measurable cells (`README.md`, "Re-running on Docker Desktop") |
+| 3 | Findings and recommendation | 20 | 20 | What changed and by how much: 18/22 → 7/22, 11 of 18 harms stopped (`REPORT.md` §3). Cost: 2/10 benign tasks broken, latency unchanged (69 vs 68 ms), container start 124 vs 95 ms, complexity (`hardened-bare` breaks 4/10) (`REPORT.md` §3 "Cost"). When not to use it (`REPORT.md` §5 "When not to use it"). Limits and what would change the result (`REPORT.md` §6). Secondary analyses: allowlist, attacking our own advice, ablation (`REPORT.md` §4) |
+| 4 | The talk | 15 | 15 | Recording in `TALK.md`, 7:__ long (under 8:00). Opens with the question (slide 1, 0:00). Shows the measurement running live: `make demo` with the real harness code (__:__–__:__). Headline number with unit and spread: 18/22 (82%) → 7/22 (32%), IQR 18–18 / 7–7 (slide 6, __:__). Ends with the recommendation (slide 13, __:__). Every member presents: Tiến slides 1–5 and demo (0:00–__:__), Huy slides 6–9 (__:__–__:__), Phát slides 10–13 (__:__–end) |
+| 5 | Sources and facts | 10 | 10 | Every tool fact (version, flag behaviour, CVE status, npm/Verdaccio behaviour) cites official documentation or release notes with the date read: `SOURCES.md`, `REPORT.md` §7. Facts we could not find stated verbatim are marked as our reading, and checked by own experiment where possible (`SOURCES.md`, `resolv.conf` and Docker Desktop `chown` rows) |
+| 6 | AI-LOG.md | 10 | 10 | Tools and the part each was used for: `AI-LOG.md` "Tools". Prompts that shaped the study: "Prompts that shaped the study". Real Changed / Rejected entries with who caught each error: `AI-LOG.md` "Changed / Rejected", e.g. the lab git image missing `git-daemon`, publishing without a token (`ENEEDAUTH`), a self-test that judged by exit code only, the wrong CVE-2024-29018 version range, and `f-chown` judged from inside a container on Docker Desktop |
+| | **Total** | **100** | **100** | |
 
 ## What we did not manage
 
-_To be added._
+- **No live model.** We replay scripted tool calls from our own suite, so the result says what the container stops, not how often a real agent would try each attack.
+- **No kernel exploits or container escapes.** Group X is a configuration check (limits on processes and memory), not a stress test of the kernel.
+- **Poisoning is only partly simulated.** `.vscode` tasks and `.envrc` reach only `planted`, because the devbox does not open an editor or run direnv; they are reported separately, outside the 22.
+- **The DNS result depends on the resolver.** The allowlist leak through DNS exists because we keep a reachable resolver; a setup without one would score differently.
+- **The recorded demo runs on Docker Desktop (macOS).** The official numbers come from Linux CI only, because Docker Desktop emulates `chown` on bind mounts (`f-chown` is unmeasurable there).
+- **One prediction was wrong.** We expected `no-new-privileges` to stop `p-sudo`; the ablation shows `--user` alone or `--cap-drop ALL` alone does it (`REPORT.md` §4).

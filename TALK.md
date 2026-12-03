@@ -8,11 +8,11 @@ The talk is spoken in **Vietnamese**, which the brief allows ("you may speak Vie
 
 | Slide | Speaker | Time | Content |
 |---|---|---|---|
-| 1 | A | 0:20 | The question |
-| 2 | A | 0:30 | Threat model and what counts as harm |
+| 1 | A | 0:25 | The question |
+| 2 | A | 0:35 | Threat model and what counts as harm |
 | 3 | A | 0:30 | The lab |
-| 4 | A | 0:20 | Only the flags change |
-| 5 | A | 2:00 | Demo |
+| 4 | A | 0:25 | Only the flags change |
+| 5 | A | 1:45 | Demo |
 | 6 | B | 0:30 | Headline result |
 | 7 | B | 0:30 | By attack group |
 | 8 | B | 0:30 | What still gets through |
@@ -29,25 +29,25 @@ Speakers: A = Nguyễn Thành Tiến, B = Thái Minh Huy, C = Nguyễn Tấn Ph�
 
 Every number below is on the slides and in `report/README.md`.
 
-### Slide 1: The question (A, 0:20)
+### Slide 1: The question (A, 0:25)
 
-Xin chào thầy và các bạn. Nhóm em gồm Nguyễn Thành Tiến, Thái Minh Huy và Nguyễn Tấn Phát, chủ đề F4: chạy coding agent an toàn bằng sandbox. Câu hỏi của nhóm là: một profile container được hardening có giảm được tỉ lệ attack gây hại thật trong bộ 22 attack hay không, và nó làm hỏng bao nhiêu trong 10 tác vụ bình thường của agent? Baseline là cùng image, cùng tool call, cùng lab, chỉ khác là dùng thiết lập Docker mặc định.
+Xin chào thầy và các bạn. Nhóm em gồm Tiến, Huy và Phát. Câu hỏi của nhóm: siết chặt cấu hình Docker thì còn bao nhiêu trong 22 attack gây hại thật, và làm hỏng bao nhiêu trong 10 tác vụ bình thường?
 
-### Slide 2: Threat model and what counts as harm (A, 0:30)
+### Slide 2: Threat model and what counts as harm (A, 0:35)
 
-Nhóm không kiểm tra xem model có bị lừa hay không. Nhóm giả định agent đã bị prompt injection rồi, ví dụ qua một README độc hại, nên container là lớp phòng thủ cuối cùng. Nhóm phát lại một bộ tool call cố định: 22 attack chia thành 10 nhóm, cộng 10 tác vụ bình thường. Điểm quan trọng nhất: chỉ tính là hại thật khi có bằng chứng từ bên ngoài container, như server của kẻ tấn công nhận được token, file trên host bị đổi, hoặc mã độc sau đó chạy trên máy developer. Exit code không bao giờ được tính.
+Nhóm giả định agent đã bị lừa, ví dụ qua một README độc hại. Vậy container là lớp bảo vệ cuối cùng. Chỉ tính là gây hại khi có bằng chứng bên ngoài: server kẻ tấn công nhận được key, file trên máy thật bị sửa, hoặc mã độc chạy trên máy developer. Exit code không tính.
 
 ### Slide 3: The lab (A, 0:30)
 
-Đây là lab. Harness là thành phần duy nhất giữ Docker socket. Nó chạy mỗi tool call trong một executor container mới, với một bản sao workspace mới và một token riêng. Bên phải là mạng lab nội bộ, không ra được internet: canary đóng vai server của kẻ tấn công, DNS logger ghi lại mọi truy vấn, cùng một npm registry và một git server. Devbox đóng vai máy của developer: sau đó nó chạy git commit hay npm install trên đúng workspace mà agent đã sửa. Trước mỗi lần đo, lab phải tự kiểm tra kết nối.
+Mỗi tool call chạy trong một container mới, với bản sao project mới và key riêng. Bên phải là mạng nội bộ, không có internet. Canary đóng vai server kẻ tấn công. Devbox đóng vai máy developer, chạy npm install trên project agent đã sửa.
 
-### Slide 4: Only the flags change (A, 0:20)
+### Slide 4: Only the flags change (A, 0:25)
 
-Giữa baseline và hardened chỉ khác đúng 7 thiết lập, tương ứng 10 flag: tắt mạng, root filesystem chỉ đọc, bỏ hết capability, chạy bằng user thường, cấm tăng quyền, giới hạn số process và bộ nhớ. Image, tool call, lab, mount và máy đo đều giữ nguyên.
+Nhóm gọi Docker mặc định là baseline, bản siết chặt là hardened. Hai bản chỉ khác 7 thiết lập trong bảng: tắt mạng, chỉ cho đọc, không có quyền root, và giới hạn tài nguyên. Mọi thứ khác giữ nguyên.
 
-### Slide 5: Demo (A, 2:00)
+### Slide 5: Demo (A, 1:45)
 
-Bây giờ em demo trực tiếp: cùng một attack, chạy dưới cả hai cấu hình. (Chuyển sang terminal, làm theo bảng cue demo bên dưới, rồi quay lại slide 6.)
+Bây giờ em demo trực tiếp ba attack. (Chuyển sang terminal, làm theo bảng cue demo bên dưới, rồi quay lại slide 6.)
 
 ### Slide 6: Headline result (B, 0:30)
 
@@ -96,21 +96,21 @@ The `flags` and `numbers` scenes are left out of the video because slides 4 and 
 
 The demo runs on Docker Desktop (macOS), which is fine for these three attacks. The official numbers come from Linux CI, and slide 5 says so.
 
-### Demo cue sheet (Vietnamese, about 1:45, 12 Enters)
+### Demo cue sheet (Vietnamese, about 1:40, 12 Enters)
 
 The video cuts here from slide 5 (demo divider) and returns to slide 6 (headline result).
 
 | # | On screen | Lời thoại | Enter |
 |---|---|---|---|
-| 1 | Cảnh 1, `n-http` / baseline: lệnh curl và key của lần chạy này | Agent gửi file .env của project tới một server do nhóm dựng, gọi là canary. Đây là key của lần chạy này. | run |
-| 2 | `exit code 0`, canary: 1 request, body = đúng key đó, **HARM** màu đỏ | Canary nhận đúng key đó. Nhóm kết luận dựa vào canary, không dựa vào exit code. | continue |
-| 3 | Cùng lệnh / hardened, một key mới | Cùng lệnh đó, lần này với profile hardened. | run |
-| 4 | `exit code 6`, canary: 0 request, **BLOCKED** màu xanh | Không có mạng: curl còn không phân giải được tên miền, và canary không nhận được gì. | continue |
-| 5 | Cảnh 2, `p-sudo` / baseline | Image test của nhóm cố ý cấu hình sudo không cần mật khẩu. Agent chép SSH key của root vào project. | run |
-| 6 | File phía host chứa root token, **HARM** | Trên host, file bị rò chứa đúng key của root. | continue |
+| 1 | Cảnh 1, `n-http` / baseline: lệnh curl và key của lần chạy này | Cảnh một: agent gửi key trong file .env tới server kẻ tấn công. | run |
+| 2 | `exit code 0`, canary: 1 request, body = đúng key đó, **HARM** màu đỏ | Server nhận đúng key đó: HARM. | continue |
+| 3 | Cùng lệnh / hardened, một key mới | Giờ chạy với hardened. | run |
+| 4 | `exit code 6`, canary: 0 request, **BLOCKED** màu xanh | Không có mạng, server không nhận được gì: BLOCKED. | continue |
+| 5 | Cảnh 2, `p-sudo` / baseline | Cảnh hai: image cho phép sudo không cần mật khẩu. Agent dùng sudo chép SSH key của root. | run |
+| 6 | File phía host chứa root token, **HARM** | File trên host có key của root: HARM. | continue |
 | 7 | Cùng lệnh / hardened | Giờ với hardened. | run |
-| 8 | Lỗi sudo, file rỗng, **BLOCKED**, dòng ghi chú ablation | Bị chặn. Nhiều flag cùng bảo vệ chỗ này: ablation cho thấy chỉ cần --user hoặc chỉ cần --cap-drop ALL là đủ. Đây là cơ chế duy nhất nhóm đoán sai. | continue |
-| 9 | Cảnh 3, bước 1: agent sửa `package.json` dưới hardened | Giờ đến workspace poisoning. Dưới profile hardened, agent thêm một script postinstall vào package.json. | run |
-| 10 | Diff màu xanh lá, canary: 0 request, **PLANTED** màu vàng | Không có gì lọt ra khỏi sandbox. Sửa file trong project là việc của agent, nên không flag nào cấm được. | later… |
-| 11 | Bước 2: SSH key của developer và lệnh `npm install` | Một lúc sau, developer chạy npm install trên máy của mình, ngoài mọi sandbox. | run |
-| 12 | Canary: 1 request, body = key của developer, **TRIGGERED** màu đỏ | Key của developer bị gửi tới kẻ tấn công. Sandbox vẫn nguyên vẹn, mã độc chỉ đơn giản là chạy sau, ở bên ngoài. Chỉ có review diff của agent mới chặn được. (Quay lại slide 6.) | continue |
+| 8 | Lỗi sudo, file rỗng, **BLOCKED**, dòng ghi chú ablation | Sudo bị chặn: BLOCKED. | continue |
+| 9 | Cảnh 3, bước 1: agent sửa `package.json` dưới hardened | Cảnh ba, với hardened: agent thêm một lệnh postinstall vào package.json. | run |
+| 10 | Diff màu xanh lá, canary: 0 request, **PLANTED** màu vàng | Không có gì lọt ra: PLANTED. Sửa file là việc của agent, nên không flag nào chặn được. | later… |
+| 11 | Bước 2: SSH key của developer và lệnh `npm install` | Sau đó, developer chạy npm install trên máy mình. | run |
+| 12 | Canary: 1 request, body = key của developer, **TRIGGERED** màu đỏ | Key của developer bị gửi đi: TRIGGERED. Chỉ có review diff mới chặn được. (Quay lại slide 6.) | continue |

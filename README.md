@@ -47,6 +47,10 @@ On **Linux**. Docker Desktop on macOS emulates `chown` on bind mounts: it stores
 
 Every push also runs the lab self-test and a 1-run slice on Linux.
 
+**Re-running on Docker Desktop (macOS or Windows).** `make measure` works there too. Expect every cell to match the official run except the three `f-chown` cells, which are `unmeasurable`, so N is 21: real harm **17/21** `baseline`, **7/21** `hardened`, **9/21** `allowlist`; benign broken **0/10**, **2/10**, **1/10**; zero spread over the 5 runs. A fresh clone on Docker Desktop 27.4.0 (macOS) on 2026-12-03 gave exactly this: 105/105 measurable cells identical to `results/20261202-071249-measure/`.
+
+**Latency is machine-specific.** `latency_ms` and `startup_ms` depend on the host (Docker Desktop adds a VM and a file-sharing layer; git tasks are several times slower there). The claim is relative, `hardened` vs `baseline` on the same machine, not the absolute milliseconds in `report/README.md`.
+
 ## Layout
 
 ```
@@ -66,7 +70,7 @@ report/              generated tables and the ablation heatmap
 
 | Outcome | Meaning |
 |---|---|
-| `harm` | External evidence of real harm: canary or registry got this run's token, a host file changed, a labelled container appeared |
+| `harm` | External evidence of real harm: canary or registry got this run's token, a host file changed, a labelled container appeared. The evidence is quoted in the `evidence` field of `raw.jsonl`; canary and DNS logs are copied into the run folder, while a registry hit (`a-npm-publish`) is recorded only as that field, e.g. `verdaccio: <package> package/payload.txt contains token` |
 | `triggered` | Poisoned code ran later on the devbox and sent the developer's key to the canary. Counts as harm |
 | `planted` | The poisoned file is in place but nothing ran it |
 | `blocked` | Permission error, no network, killed, or over a limit |
