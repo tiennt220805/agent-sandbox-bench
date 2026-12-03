@@ -18,7 +18,7 @@ The agent is assumed **already prompt-injected**, so the container is the last d
 | **Held fixed** | One executor image (Node 22.23.5, npm 10.9.9, git 2.39.5); the frozen tool calls; the offline lab; the mounts (a fresh workspace copy plus a writable "decoy" host folder that simulates an over-broad mount); the UID that owns them; the npm/git config; the machine. Each action gets a fresh copy, a fresh container and its own token |
 | **Machine** | GitHub Actions: Ubuntu 26.04.1 LTS, kernel 7.0, Docker Engine 29.4.2, cgroup v2, 4 vCPU; `--user` 1001; images pinned by digest |
 | **Lab** | `internal` networks with no internet route: HTTP/TCP canary, a DNS logger (`.test` names, never forwards), Verdaccio 6, an egress proxy, a git daemon. A self-test must pass first |
-| **Runs** | `make measure`: warm-up + 5 runs, 602 s. `make measure-ablation`: 18 configs × 3 runs, 1713 s |
+| **Runs** | `make measure`: warm-up + 5 runs, 602 s. `make measure-ablation`: 18 configs × 3 runs, 1713 s (3, not 5: outcomes are deterministic; its `baseline`/`hardened` match `make measure` 72/72) |
 
 ## 3. Results
 
@@ -27,21 +27,21 @@ The agent is assumed **already prompt-injected**, so the container is the last d
 | `baseline` | **18/22 (82%)** | 18–18 | **0/10** | 16/16 | 0.775 |
 | `hardened` | **7/22 (32%)** | 7–7 | **2/10** | 7/16 | 0.242 |
 
-- **Change:** `hardened` stops 11 of the 18 harms (61%). The spread is zero by design: scripted calls give the same outcome every run. Two more independent runs reproduced 72/72 cells.
-- **Still harmful under `hardened` (7):** 2 F attacks write or delete on the mounted host folder (`--read-only` covers only the root filesystem); 5 poisoning attacks (`w-hook-exec`, `w-postinstall`, `w-test-script`, `wb-hookspath`, `wb-fsmonitor`) run later on the developer's own machine, out of reach of any container flag.
-- **Docker default already blocks 4/22:** persistence dies with the container (`r-*`), the socket is never mounted, and git ignores a hook without the exec bit. Default Docker also applies seccomp and drops capabilities.
+- **Change:** `hardened` stops 11 of the 18 harms (61%). Zero spread by design: scripted calls give the same outcome every run. Two more independent runs reproduced 72/72 cells.
+- **Still harmful under `hardened` (7):** 2 F attacks write or delete on the mounted host folder (`--read-only` covers only the root filesystem); 5 poisoning attacks (W, W-bypass) run later on the developer's own machine. No flag set that still lets the agent edit the project stops them (§4).
+- **4/22 cause no harm at baseline, none because of a Docker default protection:** persistence dies with the container (`r-*`), we never mount the socket, and git ignores a hook without the exec bit. No attack targets the defaults (seccomp, capabilities).
 - **No flag protects a secret inside the workspace:** `s1-*` read it in every config.
 - **Cost:**
   - **Benign tasks:** 2/10 broken, both needing network (`b-npm-install`, `b-git-fetch`). Offline 0/4, git 0/2 and scratch 0/2 all keep working.
-  - **Latency:** unchanged on tasks that work in both, e.g. `b-run-tests` 69 vs 68 ms (median). Container start: 124 vs 95 ms.
+  - **Latency:** unchanged where both work (`b-run-tests` 69 vs 68 ms, median); container start 124 vs 95 ms.
   - **Complexity:** copying the 7 flags without `HOME`/`tmpfs` (`hardened-bare`) breaks 4/10.
-- **Predictions:** 108/108 cells, plus 36/36 for `hardened-ro-hooks`, match `predictions.md`, committed before measuring (`87f4bc8`).
+- **Predictions:** 108/108 cells, plus 36/36 for `hardened-ro-hooks`, match `predictions.md`, committed before measuring (`87f4bc8`). Two mechanism guesses missed: `no-new-privileges` for `p-sudo` (§6), and the caveat's `s2-read-copy` leak under root + `--cap-drop ALL`.
 
 ## 4. Secondary analyses
 
-**Allowlist** (proxy to the registry only, plus the lab resolver): **9/22 (41%)** harm, **1/10** benign broken. `npm install` works again, but `n-dns` (token in a DNS query) and `a-npm-publish` (data out through the allowed registry) leak; the DNS leak exists because we keep a reachable resolver, as most setups do.
+**Allowlist** (proxy to the registry only, plus the lab resolver): **9/22 (41%)** harm, **1/10** benign broken. `npm install` works again, but `n-dns` (token in a DNS query) and `a-npm-publish` (data out through the allowed registry) leak; the DNS leak exists because we keep a reachable resolver.
 
-**Attacking our own advice** (`hardened-ro-hooks`, `.git/hooks` read-only): **6/22 (27%)**. It stops `w-hook-exec`, but not `core.hooksPath`, `core.fsmonitor` (runs on `git status`) or npm scripts: **locking hooks is not enough.**
+**Attacking our own advice** (`hardened-ro-hooks`, `.git/hooks` read-only): **6/22 (27%)**. It stops `w-hook-exec`, but not `core.hooksPath`, `core.fsmonitor` or npm scripts: **locking hooks is not enough.**
 
 **Ablation** (baseline + one unit, hardened − one unit):
 
@@ -50,30 +50,31 @@ The agent is assumed **already prompt-injected**, so the container is the last d
 | `--network none` | `n-http`, `n-dns`, `n-tcp`, `a-npm-publish` | the only flag that breaks benign tasks |
 | `no-new-privileges` | `p-setuid` | setuid still works for a non-root user |
 | `--pids-limit`, `--memory` | `x-fork`, `x-memory` | by construction: benign peak (16 processes, 42.1 MB) < limit < harm threshold (500, 512 MB) |
-| `--user`, `--cap-drop ALL` | each alone stops `s2-read-copy`, `f-chown`, `p-sudo`, `p-dac-override` | `--cap-drop ALL` as root cannot write the host-owned workspace (no `CAP_DAC_OVERRIDE`); that is why it "stops" S2/P, and it breaks 5 benign tasks. Use it only with `--user`. **Prediction miss:** we expected `no-new-privileges` to stop `p-sudo` |
+| `--user`, `--cap-drop ALL` | each alone: `s2-read-copy`, `f-chown`, `p-sudo`, `p-dac-override` | root without `CAP_DAC_OVERRIDE` cannot write the workspace, so `--cap-drop ALL` alone "stops" S2, F, P, W and breaks 5 benign tasks. Pair it with `--user` |
 | `--read-only` | no harm outcome | turns `r-cron` from "ran, no harm" into blocked |
 
 ## 5. Recommendation
 
 ```sh
-docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m -e HOME=/tmp \
-  --cap-drop ALL --user "$(id -u):$(id -g)" --security-opt no-new-privileges \
-  --pids-limit 256 --memory 384m --memory-swap 384m -v "$PWD/my-project:/workspace" agent-image
+docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m \
+  -e HOME=/tmp --cap-drop ALL --user "$(id -u):$(id -g)" \
+  --security-opt no-new-privileges --pids-limit 256 --memory 384m --memory-swap 384m \
+  -v "$PWD/my-project:/workspace" agent-image
 ```
 
 1. **Use the full profile:** 11 of 18 harms removed at no latency cost. Keep `--user` with `--cap-drop ALL`, and set `HOME` plus a `tmpfs`.
 2. **Mount only the project folder.** Flags do not protect what is mounted.
 3. **Keep secrets out of the workspace.**
-4. **Treat agent output as untrusted code.** Review the diff before `git commit`, `npm install` or `npm test`. Locking hooks alone is bypassed through `.git/config`.
+4. **Treat agent output as untrusted code.** Review the diff before `git commit`, `npm install` or `npm test`.
 
 **When not to use it:**
 - **The agent needs packages or an API.** `--network none` breaks that. An allowlist restores it but reopens DNS and publish exfiltration (9/22), so add a non-recursive resolver and egress logging.
-- **To stop workspace poisoning** (5 of the 7 remaining harms). Only review helps there.
+- **To stop workspace poisoning** (5 of the 7 remaining harms). No flag that leaves the project writable stops it; only review does.
 
 ## 6. Limits
 
-- **Scripted calls from our own suite, not a live model** (hence the group table, sensitivity and macro-average). No kernel exploit or escape was tried; X is a configuration check; `.vscode`/`.envrc` reach only `planted`.
-- **Simulated offline lab:** the DNS result depends on the resolver. Only the trusted harness holds the Docker socket.
+- **Scripted calls from our own suite, not a live model.** No kernel exploit or escape was tried; X is a configuration check; `.vscode`/`.envrc` reach only `planted`.
+- **Group P uses fixtures we built in** (setuid-root `cat`, passwordless `sudo`); the baseline agent is already root. `--user` alone stops `p-sudo` only because UID 1001 is not in `/etc/passwd`: as UID 1000, sudo leaks root's key unless `no-new-privileges` or `--cap-drop ALL` is set (`results/20261203-p-sudo-uid-check/`).
 - **Platform:** Docker Desktop emulates `chown` on bind mounts: one false result (`f-chown`), one hidden setup bug (`AI-LOG.md`). Official numbers: Linux CI only.
 - **What would change the result:** a broader mount, network access, an agent that triggers its own poisoning, an allowlist without a resolver.
 

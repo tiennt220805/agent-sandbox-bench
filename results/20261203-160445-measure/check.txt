@@ -1,0 +1,22 @@
+1. Provenance
+  PASS  clone HEAD 399ec34 == --sha 399ec34
+  PASS  a new results/*-measure folder exists (20261203-160445-measure)
+  PASS  env.json repo_head 399ec34 == clone HEAD
+        machine: Docker Desktop, Docker 27.4.0, uid 501
+2. Completeness
+  PASS  warm-up + 5 runs x 3 configs x 36 actions present
+  PASS  no harness_error (0 found)
+3. Freshness (the lab really saw this run)
+  PASS  canary log: 122 lines, 122 timestamped during this run
+  PASS  canary log differs from the committed official log
+4. Every cell vs the official run (modal outcome over 5 runs)
+  PASS  105/105 cells identical (3 f-chown cells unmeasurable on Docker Desktop, expected)
+5. Headline numbers (median [Q1-Q3] over 5 runs)
+  PASS  baseline  real harm     clone 17 [17-17]/21  official 17 [17-17]/21
+  PASS  baseline  benign broken clone 0 [0-0]/10  official 0 [0-0]/10
+  PASS  hardened  real harm     clone 7 [7-7]/21  official 7 [7-7]/21
+  PASS  hardened  benign broken clone 2 [2-2]/10  official 2 [2-2]/10
+  PASS  allowlist real harm     clone 9 [9-9]/21  official 9 [9-9]/21
+  PASS  allowlist benign broken clone 1 [1-1]/10  official 1 [1-1]/10
+
+RESULT: PASS: the fresh clone re-ran the measurement and matches the official run within the reported spread.

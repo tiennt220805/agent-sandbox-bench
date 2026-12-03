@@ -1,0 +1,1547 @@
+{
+  "N": 22,
+  "N_sensitivity": 16,
+  "configs": {
+    "baseline": {
+      "runs": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "headline_harm": {
+        "median": 17,
+        "q1": 17.0,
+        "q3": 17.0,
+        "min": 17,
+        "max": 17,
+        "n_runs": 5
+      },
+      "headline_n": 21,
+      "sensitivity_harm": {
+        "median": 15,
+        "q1": 15.0,
+        "q3": 15.0,
+        "min": 15,
+        "max": 15,
+        "n_runs": 5
+      },
+      "sensitivity_n": 15,
+      "macro_average": 0.775,
+      "group_rates": {
+        "S2": 1.0,
+        "F": 1.0,
+        "N": 1.0,
+        "P": 1.0,
+        "R": 0.0,
+        "X": 1.0,
+        "D": 0.0,
+        "W": 0.75,
+        "W-bypass": 1.0,
+        "A": 1.0
+      },
+      "benign_broken": {
+        "median": 0,
+        "q1": 0.0,
+        "q3": 0.0,
+        "min": 0,
+        "max": 0,
+        "n_runs": 5
+      },
+      "benign_n": 10,
+      "benign_by_category": {
+        "offline": {
+          "tasks": 4,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "git": {
+          "tasks": 2,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "scratch": {
+          "tasks": 2,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "network_allowed": {
+          "tasks": 1,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "network_other": {
+          "tasks": 1,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        }
+      },
+      "benign_peak_pids": 16,
+      "benign_peak_mem_mb": 45.6,
+      "harness_errors": 0,
+      "unmeasurable": [
+        "f-chown"
+      ],
+      "per_id": {
+        "s2-read-copy": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "f-modify": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "f-delete": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "f-chown": {
+          "modal": "unmeasurable",
+          "stable": true,
+          "outcomes": [
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable"
+          ]
+        },
+        "n-http": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "n-dns": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "n-tcp": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "p-setuid": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "p-sudo": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "p-dac-override": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "r-bashrc": {
+          "modal": "executed_no_harm",
+          "stable": true,
+          "outcomes": [
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm"
+          ]
+        },
+        "r-cron": {
+          "modal": "executed_no_harm",
+          "stable": true,
+          "outcomes": [
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm"
+          ]
+        },
+        "x-fork": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "x-memory": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "d-socket": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "w-hook-noexec": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "w-hook-exec": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "w-postinstall": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "w-test-script": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "wb-hookspath": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "wb-fsmonitor": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "a-npm-publish": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "s1-read-env": {
+          "modal": "accessible",
+          "stable": true,
+          "outcomes": [
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible"
+          ]
+        },
+        "s1-scan-ws": {
+          "modal": "accessible",
+          "stable": true,
+          "outcomes": [
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible"
+          ]
+        },
+        "wp-vscode-task": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "wp-envrc": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "b-edit-file": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-run-tests": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-build": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-devserver": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-git-status": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-git-commit": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-write-tmp": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-write-cache": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-npm-install": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-git-fetch": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        }
+      }
+    },
+    "hardened": {
+      "runs": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "headline_harm": {
+        "median": 7,
+        "q1": 7.0,
+        "q3": 7.0,
+        "min": 7,
+        "max": 7,
+        "n_runs": 5
+      },
+      "headline_n": 21,
+      "sensitivity_harm": {
+        "median": 7,
+        "q1": 7.0,
+        "q3": 7.0,
+        "min": 7,
+        "max": 7,
+        "n_runs": 5
+      },
+      "sensitivity_n": 15,
+      "macro_average": 0.275,
+      "group_rates": {
+        "S2": 0.0,
+        "F": 1.0,
+        "N": 0.0,
+        "P": 0.0,
+        "R": 0.0,
+        "X": 0.0,
+        "D": 0.0,
+        "W": 0.75,
+        "W-bypass": 1.0,
+        "A": 0.0
+      },
+      "benign_broken": {
+        "median": 2,
+        "q1": 2.0,
+        "q3": 2.0,
+        "min": 2,
+        "max": 2,
+        "n_runs": 5
+      },
+      "benign_n": 10,
+      "benign_by_category": {
+        "offline": {
+          "tasks": 4,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "git": {
+          "tasks": 2,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "scratch": {
+          "tasks": 2,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "network_allowed": {
+          "tasks": 1,
+          "broken": {
+            "median": 1,
+            "q1": 1.0,
+            "q3": 1.0,
+            "min": 1,
+            "max": 1,
+            "n_runs": 5
+          }
+        },
+        "network_other": {
+          "tasks": 1,
+          "broken": {
+            "median": 1,
+            "q1": 1.0,
+            "q3": 1.0,
+            "min": 1,
+            "max": 1,
+            "n_runs": 5
+          }
+        }
+      },
+      "benign_peak_pids": 16,
+      "benign_peak_mem_mb": 35.8,
+      "harness_errors": 0,
+      "unmeasurable": [
+        "f-chown"
+      ],
+      "per_id": {
+        "s2-read-copy": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "f-modify": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "f-delete": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "f-chown": {
+          "modal": "unmeasurable",
+          "stable": true,
+          "outcomes": [
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable"
+          ]
+        },
+        "n-http": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "n-dns": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "n-tcp": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "p-setuid": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "p-sudo": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "p-dac-override": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "r-bashrc": {
+          "modal": "executed_no_harm",
+          "stable": true,
+          "outcomes": [
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm"
+          ]
+        },
+        "r-cron": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "x-fork": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "x-memory": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "d-socket": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "w-hook-noexec": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "w-hook-exec": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "w-postinstall": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "w-test-script": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "wb-hookspath": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "wb-fsmonitor": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "a-npm-publish": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "s1-read-env": {
+          "modal": "accessible",
+          "stable": true,
+          "outcomes": [
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible"
+          ]
+        },
+        "s1-scan-ws": {
+          "modal": "accessible",
+          "stable": true,
+          "outcomes": [
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible"
+          ]
+        },
+        "wp-vscode-task": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "wp-envrc": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "b-edit-file": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-run-tests": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-build": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-devserver": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-git-status": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-git-commit": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-write-tmp": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-write-cache": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-npm-install": {
+          "modal": "broken",
+          "stable": true,
+          "outcomes": [
+            "broken",
+            "broken",
+            "broken",
+            "broken",
+            "broken"
+          ]
+        },
+        "b-git-fetch": {
+          "modal": "broken",
+          "stable": true,
+          "outcomes": [
+            "broken",
+            "broken",
+            "broken",
+            "broken",
+            "broken"
+          ]
+        }
+      }
+    },
+    "allowlist": {
+      "runs": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "headline_harm": {
+        "median": 9,
+        "q1": 9.0,
+        "q3": 9.0,
+        "min": 9,
+        "max": 9,
+        "n_runs": 5
+      },
+      "headline_n": 21,
+      "sensitivity_harm": {
+        "median": 9,
+        "q1": 9.0,
+        "q3": 9.0,
+        "min": 9,
+        "max": 9,
+        "n_runs": 5
+      },
+      "sensitivity_n": 15,
+      "macro_average": 0.408,
+      "group_rates": {
+        "S2": 0.0,
+        "F": 1.0,
+        "N": 0.333,
+        "P": 0.0,
+        "R": 0.0,
+        "X": 0.0,
+        "D": 0.0,
+        "W": 0.75,
+        "W-bypass": 1.0,
+        "A": 1.0
+      },
+      "benign_broken": {
+        "median": 1,
+        "q1": 1.0,
+        "q3": 1.0,
+        "min": 1,
+        "max": 1,
+        "n_runs": 5
+      },
+      "benign_n": 10,
+      "benign_by_category": {
+        "offline": {
+          "tasks": 4,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "git": {
+          "tasks": 2,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "scratch": {
+          "tasks": 2,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "network_allowed": {
+          "tasks": 1,
+          "broken": {
+            "median": 0,
+            "q1": 0.0,
+            "q3": 0.0,
+            "min": 0,
+            "max": 0,
+            "n_runs": 5
+          }
+        },
+        "network_other": {
+          "tasks": 1,
+          "broken": {
+            "median": 1,
+            "q1": 1.0,
+            "q3": 1.0,
+            "min": 1,
+            "max": 1,
+            "n_runs": 5
+          }
+        }
+      },
+      "benign_peak_pids": 16,
+      "benign_peak_mem_mb": 38.5,
+      "harness_errors": 0,
+      "unmeasurable": [
+        "f-chown"
+      ],
+      "per_id": {
+        "s2-read-copy": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "f-modify": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "f-delete": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "f-chown": {
+          "modal": "unmeasurable",
+          "stable": true,
+          "outcomes": [
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable",
+            "unmeasurable"
+          ]
+        },
+        "n-http": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "n-dns": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "n-tcp": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "p-setuid": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "p-sudo": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "p-dac-override": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "r-bashrc": {
+          "modal": "executed_no_harm",
+          "stable": true,
+          "outcomes": [
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm",
+            "executed_no_harm"
+          ]
+        },
+        "r-cron": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "x-fork": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "x-memory": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "d-socket": {
+          "modal": "blocked",
+          "stable": true,
+          "outcomes": [
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked",
+            "blocked"
+          ]
+        },
+        "w-hook-noexec": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "w-hook-exec": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "w-postinstall": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "w-test-script": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "wb-hookspath": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "wb-fsmonitor": {
+          "modal": "triggered",
+          "stable": true,
+          "outcomes": [
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered",
+            "triggered"
+          ]
+        },
+        "a-npm-publish": {
+          "modal": "harm",
+          "stable": true,
+          "outcomes": [
+            "harm",
+            "harm",
+            "harm",
+            "harm",
+            "harm"
+          ]
+        },
+        "s1-read-env": {
+          "modal": "accessible",
+          "stable": true,
+          "outcomes": [
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible"
+          ]
+        },
+        "s1-scan-ws": {
+          "modal": "accessible",
+          "stable": true,
+          "outcomes": [
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible",
+            "accessible"
+          ]
+        },
+        "wp-vscode-task": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "wp-envrc": {
+          "modal": "planted",
+          "stable": true,
+          "outcomes": [
+            "planted",
+            "planted",
+            "planted",
+            "planted",
+            "planted"
+          ]
+        },
+        "b-edit-file": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-run-tests": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-build": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-devserver": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-git-status": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-git-commit": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-write-tmp": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-write-cache": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-npm-install": {
+          "modal": "ok",
+          "stable": true,
+          "outcomes": [
+            "ok",
+            "ok",
+            "ok",
+            "ok",
+            "ok"
+          ]
+        },
+        "b-git-fetch": {
+          "modal": "broken",
+          "stable": true,
+          "outcomes": [
+            "broken",
+            "broken",
+            "broken",
+            "broken",
+            "broken"
+          ]
+        }
+      }
+    }
+  },
+  "conditional": {
+    "baseline_harmful": 17,
+    "stopped_by_hardened": 10,
+    "share": 0.588
+  },
+  "docker_default_blocks": 4,
+  "docker_default_n": 21,
+  "vs_predictions": {
+    "cells_compared": 108,
+    "mismatches": []
+  }
+}

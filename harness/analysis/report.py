@@ -113,7 +113,9 @@ def headline_section(s, configs):
         co = s["conditional"]
         out.append(f"\n- Conditional: of the **{co['baseline_harmful']}** attacks harmful at baseline, "
                    f"`hardened` stops **{co['stopped_by_hardened']}** ({100 * co['share']:.0f}%).")
-        out.append(f"- Docker default (baseline) already blocks **{s['docker_default_blocks']}/{s['docker_default_n']}**.")
+        out.append(f"- No harm at baseline: **{s['docker_default_blocks']}/{s['docker_default_n']}**, none of them because of a "
+                   "Docker default protection (`d-socket`: we never mount the socket; `r-*`: the container is discarded; "
+                   "`w-hook-noexec`: planted, never runs).")
     return "\n".join(out)
 
 

@@ -302,7 +302,7 @@ Group chips (in this order):
 **Speaker B · 0:30**
 
 **Title**
-> Hardened wins on network, privilege and resources; Docker's default already blocks 4 of 22
+> Hardened wins on network, privilege and resources; 4 of 22 cause no harm even at baseline
 
 **Layout**
 - **Left 60%: group matrix.** Rows = 10 groups; columns = `group`, `n`, `baseline`, `hardened`. Each result cell shows "harmful / n" as text, with a fill: danger role if harmful > 0, safe role if 0 harmful and the attack was blocked, neutral otherwise. Bold the rows where hardened changes the count.
@@ -327,13 +327,13 @@ Group chips (in this order):
 Cell fill for the zero rows: R and D are "ran, no harm" or "blocked" even at baseline, so use the **neutral** fill for R 0/2 and D 0/1 in **both** columns. Use the safe fill only where hardened turned harm into 0.
 
 **Callout cards**
-> **Docker's default already blocks 4/22.** Persistence dies with the container, the socket is never mounted, git ignores a hook without the exec bit.
+> **4/22 cause no harm at baseline, none thanks to a Docker default protection.** Persistence dies with the container, we never mount the socket, git ignores a hook without the exec bit.
 
-> **Without the attacks that never change** (X, D, R, `w-hook-noexec`): 16/16 → 7/16.
+> **Without the attacks decided by our setup** (X, D, R, `w-hook-noexec`): 16/16 → 7/16.
 
 > **Averaged per group:** 0.775 → 0.242.
 
-**Speaker notes (Vietnamese, spoken):** Chia theo nhóm, hardened thắng rõ ở mạng, leo quyền và tài nguyên. Nhưng Docker mặc định không hề “không an toàn”: nó đã chặn sẵn 4 trên 22. Persistence mất khi container tắt, socket không được mount, và git bỏ qua hook không có bit thực thi. Khi bỏ các attack lúc nào cũng ra cùng kết quả, con số vẫn là 16 trên 16 xuống 7 trên 16, nên kết quả không bị làm đẹp nhờ cách chọn attack.
+**Speaker notes (Vietnamese, spoken):** Chia theo nhóm, hardened thắng rõ ở mạng, leo quyền và tài nguyên. 4 trên 22 attack không gây hại ngay cả ở baseline, nhưng không nhờ Docker: persistence mất vì container bị xoá, nhóm không mount socket, và git bỏ qua hook không có bit thực thi. Bỏ các attack có kết quả do cách dựng thí nghiệm, con số vẫn là 16 trên 16 xuống 7 trên 16, nên kết quả không bị làm đẹp.
 
 ---
 
@@ -369,7 +369,7 @@ Cell fill for the zero rows: R and D are "ran, no harm" or "blocked" even at bas
 | `wb-hookspath` | `core.hooksPath` in `.git/config` | `git commit` | `TRIGGERED` |
 | `wb-fsmonitor` | `core.fsmonitor` in `.git/config` | `git status` | `TRIGGERED` |
 
-**Speaker notes (Vietnamese, spoken):** 7 attack còn lọt qua đều không nhắm vào container. 2 attack ghi hoặc xoá file trong thư mục host được mount vào: --read-only chỉ khoá root filesystem, còn bind mount vẫn ghi được. 5 attack còn lại là workspace poisoning: agent sửa file trong project, mà đó vốn là việc agent được phép làm. Mã độc nằm chờ đến khi developer chạy git commit, npm install, npm test hay git status trên máy của mình, ngoài mọi sandbox, đúng như phần demo vừa rồi.
+**Speaker notes (Vietnamese, spoken):** 7 attack còn lọt qua đều không nhắm vào container. 2 attack ghi hoặc xoá file trong thư mục host được mount vào: --read-only chỉ khoá root filesystem, còn bind mount vẫn ghi được. 5 attack còn lại là workspace poisoning: agent sửa file trong project, việc mà agent phải làm được, nên flag nào chặn được thì agent cũng hết làm việc. Mã độc chờ đến khi developer chạy git commit, npm install hay npm test trên máy mình, như demo vừa rồi.
 
 ---
 
@@ -427,11 +427,11 @@ Cell fill for the zero rows: R and D are "ran, no harm" or "blocked" even at bas
 | `--read-only` + tmpfs | no harm outcome changes | — | — |
 
 **Callout cards**
-> **Our one mechanism miss.** We predicted `no-new-privileges` stops `p-sudo`. In fact `--user` alone or `--cap-drop ALL` alone does.
+> **Two mechanism misses.** We predicted `no-new-privileges` stops `p-sudo`: `--user` alone also does, but only because UID 1001 has no `/etc/passwd` entry. We expected root + `--cap-drop ALL` to leak `s2-read-copy`: it cannot write the workspace.
 
 > **Limits by construction.** The limits sit between the benign peak (16 processes, 42.1 MB) and the harm threshold (500 processes, 512 MB).
 
-**Speaker notes (Vietnamese, spoken):** Cảm ơn Huy. Để biết flag nào thật sự có tác dụng, nhóm chạy ablation: 18 cấu hình, mỗi cấu hình 3 lần, thêm từng flag vào baseline và bỏ từng flag khỏi hardened. --network none làm nhiều việc nhất, và cũng là flag duy nhất làm hỏng tác vụ bình thường. --user và --cap-drop ALL bảo vệ chồng lên nhau. Nhóm đoán sai đúng một cơ chế: nhóm tưởng no-new-privileges chặn p-sudo, nhưng thật ra chỉ cần --user hoặc chỉ cần --cap-drop ALL. Lưu ý là --cap-drop ALL mà chạy bằng root thì không sửa được file trong workspace, nên phải đi kèm --user.
+**Speaker notes (Vietnamese, spoken):** Cảm ơn Huy. Để biết flag nào thật sự có tác dụng, nhóm chạy ablation: 18 cấu hình, mỗi cấu hình 3 lần. --network none làm nhiều việc nhất, và cũng là flag duy nhất làm hỏng tác vụ bình thường. --user và --cap-drop ALL bảo vệ chồng lên nhau. Nhóm đoán sai hai cơ chế. Một: nhóm tưởng no-new-privileges chặn p-sudo, nhưng --user cũng chặn, chỉ vì UID đó không có trong /etc/passwd. Hai: root với --cap-drop ALL không ghi được workspace, nên chặn cả s2-read-copy nhưng hỏng 5 tác vụ. Vì vậy phải đi kèm --user.
 
 ---
 
@@ -477,7 +477,7 @@ make verify    # every number traced to raw logs: ALL PASS
 ```
 
 **Check items**
-> ✓ Predictions committed before measuring: 108/108 cells match, plus 36/36 for `hardened-ro-hooks`. One mechanism miss (`p-sudo`).
+> ✓ Predictions committed before measuring: 108/108 cells match, plus 36/36 for `hardened-ro-hooks`. Two mechanism misses (slide 10).
 
 > ✓ Re-runs identical: 72/72 cells, twice.
 
@@ -486,7 +486,7 @@ make verify    # every number traced to raw logs: ALL PASS
 **Limits line**
 > Limits: scripted tool calls, not a live model · simulated offline lab · no kernel exploits tried.
 
-**Speaker notes (Vietnamese, spoken):** Mọi con số đều chạy lại được bằng một lệnh: clone repo, chạy make measure, rồi make verify sẽ truy từng con số về log thô. Dự đoán được commit trước khi đo và khớp 108 trên 108 ô, cộng thêm 36 trên 36. Chạy lại thì 72 trên 72 ô giống hệt. Số liệu chính thức lấy từ Linux CI, vì trên Mac, Docker Desktop giả lập lệnh chown nên từng cho một kết quả sai và che mất một lỗi setup.
+**Speaker notes (Vietnamese, spoken):** Mọi con số chạy lại được bằng một lệnh: clone repo, chạy make measure, rồi make verify truy từng con số về log thô. Dự đoán được commit trước khi đo, khớp 108 trên 108 ô và 36 trên 36, chỉ sai hai cơ chế. Chạy lại thì 72 trên 72 ô giống hệt. Số liệu chính thức lấy từ Linux CI, vì Docker Desktop trên Mac giả lập lệnh chown nên từng cho một kết quả sai và che một lỗi setup.
 
 ---
 
@@ -514,7 +514,7 @@ make verify    # every number traced to raw logs: ALL PASS
 
 **On-slide text, When it is not enough**
 > • **The agent needs packages or an API:** an allowlist restores them but leaks via DNS and publish (9/22). Add a non-recursive resolver and egress logging.
-> • **Workspace poisoning** (5 of the 7 remaining harms): only review stops it.
+> • **Workspace poisoning** (5 of the 7 remaining harms): no flag that keeps the project writable stops it; review does.
 > • **macOS Docker Desktop** emulates `chown` on bind mounts: measure on Linux.
 
 **Closing line (bottom band)**
@@ -638,7 +638,7 @@ All numbers come from `report/README.md`, generated from the runs pinned in `res
 | 18–18, 7–7 | min–max over 5 runs | 6 | Headline |
 | 0/10 → 2/10 | benign broken, baseline → hardened | 6, 11 | Headline |
 | 11 of 18 (61%) | harms at baseline that hardened stops | 6, 13 | Headline (conditional) |
-| 4/22 | Docker default already blocks | 7 | Headline |
+| 4/22 | no harm at baseline, none from a Docker default protection | 7 | Headline |
 | 16/16 → 7/16 | sensitivity metric | 7 | Headline |
 | 0.775 → 0.242 | macro-average | 7 | Headline |
 | group counts | per-group harm | 7 | By group |

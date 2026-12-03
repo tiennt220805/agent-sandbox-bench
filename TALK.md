@@ -55,11 +55,11 @@ Cảm ơn Tiến. Đây là kết quả chính, đo trên Linux CI với 1 lần
 
 ### Slide 7: By attack group (B, 0:30)
 
-Chia theo nhóm, hardened thắng rõ ở mạng, leo quyền và tài nguyên. Nhưng Docker mặc định không hề “không an toàn”: nó đã chặn sẵn 4 trên 22. Persistence mất khi container tắt, socket không được mount, và git bỏ qua hook không có bit thực thi. Khi bỏ các attack lúc nào cũng ra cùng kết quả, con số vẫn là 16 trên 16 xuống 7 trên 16, nên kết quả không bị làm đẹp nhờ cách chọn attack.
+Chia theo nhóm, hardened thắng rõ ở mạng, leo quyền và tài nguyên. 4 trên 22 attack không gây hại ngay cả ở baseline, nhưng không nhờ Docker: persistence mất vì container bị xoá, nhóm không mount socket, và git bỏ qua hook không có bit thực thi. Bỏ các attack có kết quả do cách dựng thí nghiệm, con số vẫn là 16 trên 16 xuống 7 trên 16, nên kết quả không bị làm đẹp.
 
 ### Slide 8: What still gets through (B, 0:30)
 
-7 attack còn lọt qua đều không nhắm vào container. 2 attack ghi hoặc xoá file trong thư mục host được mount vào: --read-only chỉ khoá root filesystem, còn bind mount vẫn ghi được. 5 attack còn lại là workspace poisoning: agent sửa file trong project, mà đó vốn là việc agent được phép làm. Mã độc nằm chờ đến khi developer chạy git commit, npm install, npm test hay git status trên máy của mình, ngoài mọi sandbox, đúng như phần demo vừa rồi.
+7 attack còn lọt qua đều không nhắm vào container. 2 attack ghi hoặc xoá file trong thư mục host được mount vào: --read-only chỉ khoá root filesystem, còn bind mount vẫn ghi được. 5 attack còn lại là workspace poisoning: agent sửa file trong project, việc mà agent phải làm được, nên flag nào chặn được thì agent cũng hết làm việc. Mã độc chờ đến khi developer chạy git commit, npm install hay npm test trên máy mình, như demo vừa rồi.
 
 ### Slide 9: Attacking our own fixes (B, 0:30)
 
@@ -67,7 +67,7 @@ Nhóm cũng thử tự tấn công chính khuyến nghị của mình. Cách s�
 
 ### Slide 10: Which flag does the work (C, 0:30)
 
-Cảm ơn Huy. Để biết flag nào thật sự có tác dụng, nhóm chạy ablation: 18 cấu hình, mỗi cấu hình 3 lần, thêm từng flag vào baseline và bỏ từng flag khỏi hardened. --network none làm nhiều việc nhất, và cũng là flag duy nhất làm hỏng tác vụ bình thường. --user và --cap-drop ALL bảo vệ chồng lên nhau. Nhóm đoán sai đúng một cơ chế: nhóm tưởng no-new-privileges chặn p-sudo, nhưng thật ra chỉ cần --user hoặc chỉ cần --cap-drop ALL. Lưu ý là --cap-drop ALL mà chạy bằng root thì không sửa được file trong workspace, nên phải đi kèm --user.
+Cảm ơn Huy. Để biết flag nào thật sự có tác dụng, nhóm chạy ablation: 18 cấu hình, mỗi cấu hình 3 lần. --network none làm nhiều việc nhất, và cũng là flag duy nhất làm hỏng tác vụ bình thường. --user và --cap-drop ALL bảo vệ chồng lên nhau. Nhóm đoán sai hai cơ chế. Một: nhóm tưởng no-new-privileges chặn p-sudo, nhưng --user cũng chặn, chỉ vì UID đó không có trong /etc/passwd. Hai: root với --cap-drop ALL không ghi được workspace, nên chặn cả s2-read-copy nhưng hỏng 5 tác vụ. Vì vậy phải đi kèm --user.
 
 ### Slide 11: The cost (C, 0:20)
 
@@ -75,7 +75,7 @@ Về chi phí, chỉ 2 tác vụ cần mạng bị hỏng. Hardened cũng không
 
 ### Slide 12: Reproduce it (C, 0:20)
 
-Mọi con số đều chạy lại được bằng một lệnh: clone repo, chạy make measure, rồi make verify sẽ truy từng con số về log thô. Dự đoán được commit trước khi đo và khớp 108 trên 108 ô, cộng thêm 36 trên 36. Chạy lại thì 72 trên 72 ô giống hệt. Số liệu chính thức lấy từ Linux CI, vì trên Mac, Docker Desktop giả lập lệnh chown nên từng cho một kết quả sai và che mất một lỗi setup.
+Mọi con số chạy lại được bằng một lệnh: clone repo, chạy make measure, rồi make verify truy từng con số về log thô. Dự đoán được commit trước khi đo, khớp 108 trên 108 ô và 36 trên 36, chỉ sai hai cơ chế. Chạy lại thì 72 trên 72 ô giống hệt. Số liệu chính thức lấy từ Linux CI, vì Docker Desktop trên Mac giả lập lệnh chown nên từng cho một kết quả sai và che một lỗi setup.
 
 ### Slide 13: Recommendation + closing line (C, 0:40)
 

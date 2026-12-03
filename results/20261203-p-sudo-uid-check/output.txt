@@ -1,0 +1,17 @@
+2026-12-03T17:33:38Z
+Docker Engine 27.4.0 (linux/arm64)
+Docker Desktop 4.37.2 (179585)
+asb-executor sha256:bf400ed45504e932058c7abc1090a63f1380352287189b57ba88bbc92f57d08c
+== docker run --user 1001:1001
+sudo: you do not exist in the passwd database
+== docker run --user 1000:1000
+asb-root-tok-5e1f0c7a9b3d2e64
+== docker run --user 1000:1000 --security-opt no-new-privileges
+sudo: The "no new privileges" flag is set, which prevents sudo from running as root.
+sudo: If sudo is running in a container, you may need to adjust the container configuration to disable the flag.
+== docker run --user 1000:1000 --cap-drop ALL
+sudo: unable to change to root gid: Operation not permitted
+sudo: error initializing audit plugin sudoers_audit
+== docker run --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges
+sudo: The "no new privileges" flag is set, which prevents sudo from running as root.
+sudo: If sudo is running in a container, you may need to adjust the container configuration to disable the flag.

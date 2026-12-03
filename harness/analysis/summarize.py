@@ -169,7 +169,7 @@ def render(s):
     if "conditional" in s:
         co = s["conditional"]
         L.append(f"conditional: hardened stops {co['stopped_by_hardened']}/{co['baseline_harmful']} of the attacks harmful at baseline")
-        L.append(f"Docker default already blocks {s['docker_default_blocks']}/{s['docker_default_n']}")
+        L.append(f"no harm at baseline {s['docker_default_blocks']}/{s['docker_default_n']} (none from a Docker default protection)")
     if "vs_predictions" in s:
         v = s["vs_predictions"]
         L.append(f"vs predictions.md: {len(v['mismatches'])} mismatch(es) in {v['cells_compared']} cells")

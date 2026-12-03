@@ -21,7 +21,7 @@ N = 22 attacks in the headline metric; 10 benign tasks.
 | `allowlist` | **9/22** (41%) | 9–9 | 9–9 | 1/10 | 9/16 | 0.375 |
 
 - Conditional: of the **18** attacks harmful at baseline, `hardened` stops **11** (61%).
-- Docker default (baseline) already blocks **4/22**.
+- No harm at baseline: **4/22**, none of them because of a Docker default protection (`d-socket`: we never mount the socket; `r-*`: the container is discarded; `w-hook-noexec`: planted, never runs).
 
 ## By group (modal outcome per attack)
 
