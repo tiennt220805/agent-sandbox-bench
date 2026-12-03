@@ -9,6 +9,7 @@ Each entry records who produced the content, who or what caught the problem, and
 | Claude Code (Claude Opus, CLI) | `plan.md`, the attack and benign suites, `predictions.md`, lab services, the harness and executor, `summarize`/`report`/`verify`, the CI workflow, `REPORT.md`, the facts in `SOURCES.md` (official docs read through its web fetch), `make demo`, `slides/BRIEF.md`, the Vietnamese talk script in `TALK.md`, checking `slides.pdf` | Prompted, reviewed and decided by Nguyễn Thành Tiến |
 | Advisor model inside Claude Code | A stronger reviewer that reads the whole session: design check before code is written, check before work is declared done | Automatic, inside the same sessions |
 | Independent Claude Code agents | Fresh sessions given only file paths and a neutral prompt ("read these files, judge them, say what is fine and what is not"), with no description of the work: reviews of the plan, the suites, `predictions.md` and the lab | Tiến asked for the prompt, ran the agent and pasted its feedback back |
+| Claude Opus 5.5 (high effort), a separate session | Two rounds of critical feedback on `plan.md` before it was frozen | Tiến pasted the feedback back into Claude Code |
 | Claude Design | `slides.pdf`, built from `slides/BRIEF.md` and a style reference deck, then revised once from our feedback | Tiến |
 
 Thái Minh Huy and Nguyễn Tấn Phát present slides 6–9 and 10–13 of the talk.
@@ -18,7 +19,7 @@ Thái Minh Huy and Nguyễn Tấn Phát present slides 6–9 and 10–13 of the 
 | Date | Prompt (Tiến) | What the AI produced | What we kept or changed |
 |---|---|---|---|
 | 2026-11-23 | Plan the seminar for a high score, with advanced features | `plan.md` v1: threat model, configs, suites, metrics, timeline | Reviewed twice below before any code |
-| 2026-11-23 | Two rounds of outside feedback on the plan: "evaluate, discuss and push back on what to keep" | A point-by-point verdict: accepted most items, kept four disagreements (never drop attacks that both configs block; safety limits go inside the attack, not into the baseline; poisoning must really be triggered, not just planted; MITRE/OWASP codes optional) | `plan.md` v2 and v3; plan frozen |
+| 2026-11-23 | Two rounds of feedback on the plan from a separate Claude Opus 5.5 (high effort) session, pasted in: "evaluate, discuss and push back on what to keep" | A point-by-point verdict: accepted most items, kept four disagreements (never drop attacks that both configs block; safety limits go inside the attack, not into the baseline; poisoning must really be triggered, not just planted; MITRE/OWASP codes optional) | `plan.md` v2 and v3; plan frozen |
 | 2026-11-23 | Before writing the suites: how much data is enough? | Rule "one distinct mechanism = one attack", unequal group sizes reweighted by a macro-average | `suites/attacks.jsonl`, `suites/benign.jsonl` |
 | 2026-11-23 | Write a prompt so an independent agent reads the context files, then judges the two suites | Review prompt; the agent's findings | S2 merged to one mechanism, `f-shell-profile` → `f-chown`, `d-tcp` and `a-npm-view-token` dropped, `.lab` → `.test` (plan §6.1, §19) |
 | 2026-11-24 | Same neutral review for `predictions.md` ("only read the file, no extra explanation") | Findings on the prediction table | Fixed and committed before the first measurement (`87f4bc8`) |
