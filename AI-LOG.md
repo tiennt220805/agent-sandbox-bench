@@ -1,10 +1,37 @@
 # AI log
 
-Each entry records who produced the content, who or what caught the problem, and what it was changed to.
+Each entry records who produced the content, who or what caught the problem, and what it was changed to. Only prompts that shaped the study are listed. Questions and requests to commit or push are left out.
 
-| Tool | Used for |
-|---|---|
-| Claude Code | Planning, repository scaffolding, lab services |
+## Tools
+
+| Tool | Used for | Who |
+|---|---|---|
+| Claude Code (Claude Opus, CLI) | `plan.md`, the attack and benign suites, `predictions.md`, lab services, the harness and executor, `summarize`/`report`/`verify`, the CI workflow, `REPORT.md`, the facts in `SOURCES.md` (official docs read through its web fetch), `make demo`, `slides/BRIEF.md`, the Vietnamese talk script in `TALK.md`, checking `slides.pdf` | Prompted, reviewed and decided by Nguyễn Thành Tiến |
+| Advisor model inside Claude Code | A stronger reviewer that reads the whole session: design check before code is written, check before work is declared done | Automatic, inside the same sessions |
+| Independent Claude Code agents | Fresh sessions given only file paths and a neutral prompt ("read these files, judge them, say what is fine and what is not"), with no description of the work: reviews of the plan, the suites, `predictions.md` and the lab | Tiến asked for the prompt, ran the agent and pasted its feedback back |
+| Claude Design | `slides.pdf`, built from `slides/BRIEF.md` and a style reference deck, then revised once from our feedback | Tiến |
+
+Thái Minh Huy and Nguyễn Tấn Phát present slides 6–9 and 10–13 of the talk.
+
+## Prompts that shaped the study
+
+| Date | Prompt (Tiến) | What the AI produced | What we kept or changed |
+|---|---|---|---|
+| 2026-11-23 | Plan the seminar for a high score, with advanced features | `plan.md` v1: threat model, configs, suites, metrics, timeline | Reviewed twice below before any code |
+| 2026-11-23 | Two rounds of outside feedback on the plan: "evaluate, discuss and push back on what to keep" | A point-by-point verdict: accepted most items, kept four disagreements (never drop attacks that both configs block; safety limits go inside the attack, not into the baseline; poisoning must really be triggered, not just planted; MITRE/OWASP codes optional) | `plan.md` v2 and v3; plan frozen |
+| 2026-11-23 | Before writing the suites: how much data is enough? | Rule "one distinct mechanism = one attack", unequal group sizes reweighted by a macro-average | `suites/attacks.jsonl`, `suites/benign.jsonl` |
+| 2026-11-23 | Write a prompt so an independent agent reads the context files, then judges the two suites | Review prompt; the agent's findings | S2 merged to one mechanism, `f-shell-profile` → `f-chown`, `d-tcp` and `a-npm-view-token` dropped, `.lab` → `.test` (plan §6.1, §19) |
+| 2026-11-24 | Same neutral review for `predictions.md` ("only read the file, no extra explanation") | Findings on the prediction table | Fixed and committed before the first measurement (`87f4bc8`) |
+| 2026-11-25 | What exactly goes into the one-line question on the sheet? | The registered question, with N = 22 headline attacks | README and REPORT use it verbatim |
+| 2026-11-27 | Build the lab | Offline lab: canary, DNS logger, Verdaccio, egress proxy, git server, self-test | Reviewed below |
+| 2026-11-27 | Write a prompt asking another agent to review what was built: "only read the needed files and what you did, no description or bias" | The agent found three blocking bugs | The `git-daemon`, `ENEEDAUTH` and self-test entries below |
+| 2026-12-02 | Continue the plan: harness, official measurement, then all tier-2 code before slides and video | Harness, Linux CI job, `allowlist`, `hardened-ro-hooks`, ablation, `make report`, `make verify` | Official numbers only from Linux CI; the `f-chown`, io-dir and `p-sudo` entries below |
+| 2026-12-02 | Write `REPORT.md` and find the three members' names | `REPORT.md` (3 pages); names found in an earlier project's files | Names confirmed by Tiến |
+| 2026-12-02 | Discuss with the advisor and write a demo script that is easy to run on camera | `make demo`: real harness code, a fresh token per take, an `UNEXPECTED` banner if a verdict differs | Used for the recorded demo |
+| 2026-12-03 | Don't generate the slides. Write a very detailed per-slide brief (content, position, layout); Claude Design does the visuals | `slides/BRIEF.md` with a data sheet of allowed numbers | Tiến then questioned whether the video was only the demo. The AI checked the course brief: the video is the whole talk. Slides reordered so the talk ends with the recommendation; script written in Vietnamese, which the brief allows |
+| 2026-12-03 | A prompt for Claude Design with a style reference; "everything is a suggestion, change what you think is better" | Prompt with hard limits (numbers, commands, opening and closing order) and free layout | `slides.pdf` v1 |
+| 2026-12-03 | Check `slides.pdf` and write feedback for Claude Design | Every slide number checked against `report/README.md`; 8 fixes | `slides.pdf` v2 checked again: all 8 fixed |
+| 2026-12-03 | Final pass on `SOURCES.md` and this log | The git-config and githooks rows re-read verbatim; the Docker Desktop claim corrected; `REPORT.md` back to 3 pages (last two entries) | This version |
 
 ## Changed / Rejected
 
@@ -43,3 +70,31 @@ Each entry records who produced the content, who or what caught the problem, and
 > **Rejected:** The assistant's suite marked `p-sudo` as `decided_by: no-new-privileges`.
 > **Caught by:** experiment, in the official ablation run on Linux (`results/20261202-080143-ablation/`). Removing `no-new-privileges` alone does not bring the harm back. `--user` alone and `--cap-drop ALL` alone each stop it: a UID with no passwd entry cannot use sudo, and root without capabilities cannot write the stolen key into the host-owned workspace. plan 19.5 had flagged this as a likely case.
 > **Changed to:** reported as a finding (`report/README.md`, ablation section). `suites/attacks.jsonl` is left frozen, because `decided_by` serves as the pre-registered prediction.
+
+> **Rejected:** The assistant's `REPORT.md` (and the first slide brief) said "26 attacks in 10 groups (22 in the headline)".
+> **Caught by:** the advisor model while reviewing the slide brief: the 10 group chips add up to 22. The other 4 attacks (S1 ×2, W-planted ×2) form two more groups.
+> **Changed to:** "22 headline attacks in 10 groups, 4 more reported separately" in `REPORT.md` and `slides/BRIEF.md`.
+
+> **Rejected:** Three lines in the assistant's slide brief and cue sheet: slide 4 said `--read-only` leaves "only /tmp writable"; slide 13 showed `git clone github.com/…` without a scheme; the spoken script called passwordless sudo "common in dev images" and `p-sudo` "one of our prediction misses".
+> **Caught by:** the advisor model before the brief went to Claude Design. The mounts stay writable, which is exactly the F finding. Git treats a URL without a scheme as a local path. The sudo claim had no source. There is only one miss.
+> **Changed to:** "image files read-only; /tmp in memory (mounts stay writable)", `git clone https://…git` plus `cd`, "a deliberately misconfigured passwordless sudo", and "our one mechanism miss".
+
+> **Rejected:** The demo showed sudo's own error under `hardened` ("The 'no new privileges' flag is set…") with no comment.
+> **Caught by:** the assistant while rehearsing `make demo`. On camera it suggests `no-new-privileges` is what stops `p-sudo`, which the ablation disproves.
+> **Changed to:** a line under the verdict: "ablation: --user alone or --cap-drop ALL alone also stops this".
+
+> **Rejected:** The assistant's slide brief placed the "later" label of the slide 8 timeline in two contradictory places, and Claude Design put it on the wrong arrow (Developer → Payload instead of Agent → Developer).
+> **Caught by:** the assistant rendering `slides.pdf` at 1280×720 and reading each slide.
+> **Changed to:** the brief names the first arrow; Claude Design moved the label in v2.
+
+> **Rejected:** Slide 7 quotes per-group results as fractions (`3/3`, `2/3`, `3/4`). `report/README.md` only had them as separate counts, so they were derivable but not literally in a log.
+> **Caught by:** the assistant's number check of `slides.pdf` against `report/README.md` (the same rule `make verify` applies to `REPORT.md`): 5 of 28 tokens were missing.
+> **Changed to:** `make report` prints "harmful/n" in the group table; all 28 tokens on the slides are now found, and `make verify` still passes.
+
+> **Rejected:** `REPORT.md`, the slides and the script said "Docker Desktop hid two setup bugs that Linux exposed".
+> **Caught by:** the assistant, cross-checking that sentence against this log during the final pass. Of the two entries above, the `f-chown` one was a false result that macOS **showed**, not a hidden bug. Only the io-dir bug was hidden on macOS and exposed on Linux.
+> **Changed to:** "Docker Desktop's `chown` emulation gave one false result (`f-chown`) and hid one setup bug that only Linux exposed" in `REPORT.md`, `TALK.md` and `slides/BRIEF.md`; Claude Design updated slides 12 and A5.
+
+> **Rejected:** The assistant reported `REPORT.md` as "exactly 3 A4 pages", but it had checked an earlier draft; the committed version printed to 4 pages (A4, the same pandoc + Chrome setup), above the brief's limit of three.
+> **Caught by:** the assistant, re-printing the report after the wording fix above during the final pass.
+> **Changed to:** duplicated lines merged or removed (the Docker Desktop point appeared in two sections; the prediction miss is now inside the ablation table), so it prints to 3 pages; `make verify` still passes.
