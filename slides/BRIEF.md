@@ -481,12 +481,12 @@ make verify    # every number traced to raw logs: ALL PASS
 
 > ✓ Re-runs identical: 72/72 cells, twice.
 
-> ✓ Official numbers from Linux CI (GitHub Actions). Docker Desktop hid two setup bugs that Linux exposed.
+> ✓ Official numbers from Linux CI (GitHub Actions). Docker Desktop's `chown` emulation gave one false result and hid one setup bug.
 
 **Limits line**
 > Limits: scripted tool calls, not a live model · simulated offline lab · no kernel exploits tried.
 
-**Speaker notes (Vietnamese, spoken):** Mọi con số đều chạy lại được bằng một lệnh: clone repo, chạy make measure, rồi make verify sẽ truy từng con số về log thô. Dự đoán được commit trước khi đo và khớp 108 trên 108 ô, cộng thêm 36 trên 36. Chạy lại thì 72 trên 72 ô giống hệt. Số liệu chính thức lấy từ Linux CI, vì Docker Desktop trên Mac đã che mất hai lỗi setup.
+**Speaker notes (Vietnamese, spoken):** Mọi con số đều chạy lại được bằng một lệnh: clone repo, chạy make measure, rồi make verify sẽ truy từng con số về log thô. Dự đoán được commit trước khi đo và khớp 108 trên 108 ô, cộng thêm 36 trên 36. Chạy lại thì 72 trên 72 ô giống hệt. Số liệu chính thức lấy từ Linux CI, vì trên Mac, Docker Desktop giả lập lệnh chown nên từng cho một kết quả sai và che mất một lỗi setup.
 
 ---
 
@@ -603,7 +603,7 @@ Caption: `X results are true by construction: a configuration check, not a disco
 
 ### A5: Platform note: Docker Desktop
 Title: `Why official numbers come only from Linux`. Text:
-> Docker Desktop on macOS emulates `chown` on bind mounts: it stores the change in an extended attribute and leaves the host file untouched. `f-chown` cannot be judged there, so the harness marks it unmeasurable. The same emulation hid two setup bugs that the Linux run exposed (logged in `AI-LOG.md`).
+> Docker Desktop on macOS emulates `chown` on bind mounts: it stores the change in an extended attribute and leaves the host file untouched. `f-chown` cannot be judged there, so the harness marks it unmeasurable. The same emulation hid a setup bug (result-folder permissions) that only the Linux run exposed (logged in `AI-LOG.md`).
 
 ### A6: Benign tasks
 A 10-row list grouped by category: offline (`b-edit-file`, `b-run-tests`, `b-build`, `b-devserver`), git (`b-git-status`, `b-git-commit`), scratch (`b-write-tmp`, `b-write-cache`), network (`b-npm-install`, `b-git-fetch`). Mark `b-npm-install` and `b-git-fetch` as broken under hardened. Under allowlist only `b-git-fetch` breaks.

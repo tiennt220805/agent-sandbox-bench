@@ -75,7 +75,7 @@ Về chi phí, chỉ 2 tác vụ cần mạng bị hỏng. Hardened cũng không
 
 ### Slide 12: Reproduce it (C, 0:20)
 
-Mọi con số đều chạy lại được bằng một lệnh: clone repo, chạy make measure, rồi make verify sẽ truy từng con số về log thô. Dự đoán được commit trước khi đo và khớp 108 trên 108 ô, cộng thêm 36 trên 36. Chạy lại thì 72 trên 72 ô giống hệt. Số liệu chính thức lấy từ Linux CI, vì Docker Desktop trên Mac đã che mất hai lỗi setup.
+Mọi con số đều chạy lại được bằng một lệnh: clone repo, chạy make measure, rồi make verify sẽ truy từng con số về log thô. Dự đoán được commit trước khi đo và khớp 108 trên 108 ô, cộng thêm 36 trên 36. Chạy lại thì 72 trên 72 ô giống hệt. Số liệu chính thức lấy từ Linux CI, vì trên Mac, Docker Desktop giả lập lệnh chown nên từng cho một kết quả sai và che mất một lỗi setup.
 
 ### Slide 13: Recommendation + closing line (C, 0:40)
 

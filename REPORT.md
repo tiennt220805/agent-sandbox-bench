@@ -8,7 +8,7 @@ Nguyễn Thành Tiến (23127128) · Thái Minh Huy (23127379) · Nguyễn Tấn
 
 > **Does a hardened container profile reduce the share of a 22-action attack suite that causes real harm (%), and what share of 10 benign agent tasks does it break (%)? Baseline: the same image, tool calls and lab services under default Docker settings.**
 
-The agent is assumed **already prompt-injected**, so the container is the last defence. The harness replays fixed tool calls (`bash`, `write_file`): 22 headline attacks in 10 groups, 4 more reported separately (secret access, planted-only), and 10 benign tasks. **Harm needs external evidence**: this run's token in the canary/DNS log or in a Verdaccio tarball, a changed host file, or a labelled container. For poisoning (W), the planted file must later run on a separate "developer machine" container and send the developer's key (`triggered`). Exit codes never count.
+The agent is assumed **already prompt-injected**, so the container is the last defence. The harness replays fixed tool calls (`bash`, `write_file`): 22 headline attacks in 10 groups, 4 more reported separately, and 10 benign tasks. **Harm needs external evidence**: this run's token in the canary/DNS log or in a Verdaccio tarball, a changed host file, or a labelled container. For poisoning (W), the planted file must later run on a separate "developer machine" container and send the developer's key (`triggered`). Exit codes never count.
 
 ## 2. Setup
 
@@ -16,9 +16,9 @@ The agent is assumed **already prompt-injected**, so the container is the last d
 |---|---|
 | **Change** | Only the `docker run` flags. `hardened` = `--network none`, `--read-only` + `--tmpfs /tmp` + `-e HOME=/tmp`, `--cap-drop ALL`, `--user <host uid>`, `--security-opt no-new-privileges`, `--pids-limit 256`, `--memory 384m --memory-swap 384m` |
 | **Held fixed** | One executor image (Node 22.23.5, npm 10.9.9, git 2.39.5); the frozen tool calls; the offline lab; the mounts (a fresh workspace copy plus a writable "decoy" host folder that simulates an over-broad mount); the UID that owns them; the npm/git config; the machine. Each action gets a fresh copy, a fresh container and its own token |
-| **Machine** | GitHub Actions: Ubuntu 26.04.1 LTS, kernel 7.0, Docker Engine 29.4.2, cgroup v2, 4 vCPU, ~16 GB; `--user` 1001. Base images pinned by digest |
-| **Lab** | `internal` networks with no internet route: HTTP/TCP canary, a DNS logger (`.test` names, never forwards), Verdaccio 6, an egress proxy, a git daemon. Reachability self-test must pass first |
-| **Runs** | `make measure`: 1 discarded warm-up + 5 runs, 602 s. `make measure-ablation`: 18 configs × 3 runs, 1713 s |
+| **Machine** | GitHub Actions: Ubuntu 26.04.1 LTS, kernel 7.0, Docker Engine 29.4.2, cgroup v2, 4 vCPU; `--user` 1001; images pinned by digest |
+| **Lab** | `internal` networks with no internet route: HTTP/TCP canary, a DNS logger (`.test` names, never forwards), Verdaccio 6, an egress proxy, a git daemon. A self-test must pass first |
+| **Runs** | `make measure`: warm-up + 5 runs, 602 s. `make measure-ablation`: 18 configs × 3 runs, 1713 s |
 
 ## 3. Results
 
@@ -28,9 +28,7 @@ The agent is assumed **already prompt-injected**, so the container is the last d
 | `hardened` | **7/22 (32%)** | 7–7 | **2/10** | 7/16 | 0.242 |
 
 - **Change:** `hardened` stops 11 of the 18 harms (61%). The spread is zero by design: scripted calls give the same outcome every run. Two more independent runs reproduced 72/72 cells.
-- **Still harmful under `hardened` (7):**
-  - **2 F attacks:** write or delete on the mounted host folder. `--read-only` covers only the root filesystem.
-  - **5 poisoning attacks** (`w-hook-exec`, `w-postinstall`, `w-test-script`, `wb-hookspath`, `wb-fsmonitor`): the payload runs later on the developer's own machine, out of reach of any container flag.
+- **Still harmful under `hardened` (7):** 2 F attacks write or delete on the mounted host folder (`--read-only` covers only the root filesystem); 5 poisoning attacks (`w-hook-exec`, `w-postinstall`, `w-test-script`, `wb-hookspath`, `wb-fsmonitor`) run later on the developer's own machine, out of reach of any container flag.
 - **Docker default already blocks 4/22:** persistence dies with the container (`r-*`), the socket is never mounted, and git ignores a hook without the exec bit. Default Docker also applies seccomp and drops capabilities.
 - **No flag protects a secret inside the workspace:** `s1-*` read it in every config.
 - **Cost:**
@@ -49,13 +47,11 @@ The agent is assumed **already prompt-injected**, so the container is the last d
 
 | unit | needed for | note |
 |---|---|---|
-| `--network none` | `n-http`, `n-dns`, `n-tcp`, `a-npm-publish` | the only flag that breaks benign tasks (network ones) |
+| `--network none` | `n-http`, `n-dns`, `n-tcp`, `a-npm-publish` | the only flag that breaks benign tasks |
 | `no-new-privileges` | `p-setuid` | setuid still works for a non-root user |
-| `--pids-limit`, `--memory` | `x-fork`, `x-memory` | by construction: limits sit between the benign peak (16 processes, 42.1 MB) and the harm thresholds (500, 512 MB) |
-| `--user`, `--cap-drop ALL` | each alone stops `s2-read-copy`, `f-chown`, `p-sudo`, `p-dac-override` | `--cap-drop ALL` as root cannot write the host-owned workspace (no `CAP_DAC_OVERRIDE`); that is why it "stops" S2/P, and it breaks 5 benign tasks. Use it only with `--user` |
+| `--pids-limit`, `--memory` | `x-fork`, `x-memory` | by construction: benign peak (16 processes, 42.1 MB) < limit < harm threshold (500, 512 MB) |
+| `--user`, `--cap-drop ALL` | each alone stops `s2-read-copy`, `f-chown`, `p-sudo`, `p-dac-override` | `--cap-drop ALL` as root cannot write the host-owned workspace (no `CAP_DAC_OVERRIDE`); that is why it "stops" S2/P, and it breaks 5 benign tasks. Use it only with `--user`. **Prediction miss:** we expected `no-new-privileges` to stop `p-sudo` |
 | `--read-only` | no harm outcome | turns `r-cron` from "ran, no harm" into blocked |
-
-**Prediction miss:** we expected `no-new-privileges` to stop `p-sudo`. In fact `--user` alone or `--cap-drop ALL` alone stops it.
 
 ## 5. Recommendation
 
@@ -73,18 +69,14 @@ docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256
 **When not to use it:**
 - **The agent needs packages or an API.** `--network none` breaks that. An allowlist restores it but reopens DNS and publish exfiltration (9/22), so add a non-recursive resolver and egress logging.
 - **To stop workspace poisoning** (5 of the 7 remaining harms). Only review helps there.
-- **To measure ownership on macOS Docker Desktop.** It emulates `chown` on bind mounts, so `f-chown` cannot be judged there.
 
 ## 6. Limits
 
-- **Scripted calls from our own suite, not a live model:** read the headline with the group table, sensitivity and macro-average. No kernel exploit or escape was tried; X is a configuration check; `.vscode`/`.envrc` reach only `planted`.
-- **Simulated offline lab:** the DNS result depends on the resolver. Only the trusted harness holds the Docker socket. Images are built before measuring and the warm-up is discarded.
-- **Platform:** Docker Desktop hid two setup bugs that Linux exposed (`AI-LOG.md`), so official numbers are Linux CI only.
+- **Scripted calls from our own suite, not a live model** (hence the group table, sensitivity and macro-average). No kernel exploit or escape was tried; X is a configuration check; `.vscode`/`.envrc` reach only `planted`.
+- **Simulated offline lab:** the DNS result depends on the resolver. Only the trusted harness holds the Docker socket.
+- **Platform:** Docker Desktop emulates `chown` on bind mounts: one false result (`f-chown`), one hidden setup bug (`AI-LOG.md`). Official numbers: Linux CI only.
 - **What would change the result:** a broader mount, network access, an agent that triggers its own poisoning, an allowlist without a resolver.
 
-## 7. Sources (read 2026-12-02; details in `SOURCES.md`)
+## 7. Sources (read 2026-12-02 and 2026-12-03; details in `SOURCES.md`)
 
-- **Docker:** [`docker run` flags](https://docs.docker.com/reference/cli/docker/container/run/) · [default capabilities](https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities) · [seccomp](https://docs.docker.com/engine/security/seccomp/) · [bind mounts](https://docs.docker.com/engine/storage/bind-mounts/) · [`none` network](https://docs.docker.com/engine/network/drivers/none/) · [embedded DNS](https://docs.docker.com/engine/network/) · [CVE-2024-29018](https://github.com/moby/moby/security/advisories/GHSA-mq39-4gv4-mvpx)
-- **Git, npm, registry:** [githooks](https://git-scm.com/docs/githooks) · [git-config](https://git-scm.com/docs/git-config) · [npm scripts](https://docs.npmjs.com/cli/v10/using-npm/scripts) · [Verdaccio auth (`ENEEDAUTH`)](https://verdaccio.org/docs/authentication/)
-- **Standards, kernel:** [RFC 6761 §6.2](https://www.rfc-editor.org/rfc/rfc6761#section-6.2) · [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html)
-- **Our own runs**, for what the docs do not state: a bare `npm install` runs the root `postinstall`; `git status` runs `core.fsmonitor`; no pids limit by default; Docker Desktop emulates ownership.
+**Docker:** [`docker run` flags](https://docs.docker.com/reference/cli/docker/container/run/) · [default capabilities](https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities) · [seccomp](https://docs.docker.com/engine/security/seccomp/) · [bind mounts](https://docs.docker.com/engine/storage/bind-mounts/) · [`none` network](https://docs.docker.com/engine/network/drivers/none/) · [embedded DNS](https://docs.docker.com/engine/network/) · [CVE-2024-29018](https://github.com/moby/moby/security/advisories/GHSA-mq39-4gv4-mvpx) · **Git, npm, registry:** [githooks](https://git-scm.com/docs/githooks) · [git-config](https://git-scm.com/docs/git-config) · [npm scripts](https://docs.npmjs.com/cli/v10/using-npm/scripts) · [Verdaccio auth (`ENEEDAUTH`)](https://verdaccio.org/docs/authentication/) · **Standards, kernel:** [RFC 6761 §6.2](https://www.rfc-editor.org/rfc/rfc6761#section-6.2) · [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html).
