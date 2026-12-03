@@ -354,9 +354,9 @@ Cell fill for the zero rows: R and D are "ran, no harm" or "blocked" even at bas
 > `--read-only` locks only the root filesystem. A bind mount keeps its own permissions.
 > _Source: Docker docs, bind mounts_
 
-**Timeline (right card, top), 3 boxes with arrows; a "later" label on the second arrow**
+**Timeline (right card, top), 3 boxes with arrows; a "later" label on the FIRST arrow (Agent → Developer). The second arrow (Developer → Payload runs) is immediate.**
 1. `Agent, inside hardened` → edits project files. Chip `PLANTED`.
-2. *(later)* `Developer, own machine` → runs a normal command.
+2. `Developer, own machine` → later runs a normal command.
 3. `Payload runs` → sends the developer's SSH key to the attacker. Chip `TRIGGERED`.
 
 **List (right card, below the timeline)**
