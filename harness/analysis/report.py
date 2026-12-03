@@ -126,10 +126,11 @@ def group_section(rows, attacks, configs):
         row = [g, len(gid[g])]
         for c in configs:
             oc = [mt[c].get(i) for i in gid[g]]
-            row.append(f"{sum(o in HARMFUL for o in oc)} / {oc.count('blocked')} / "
+            # harmful/n first, in the same form the slides quote it (e.g. 2/3)
+            row.append(f"{sum(o in HARMFUL for o in oc)}/{len(oc)} · {oc.count('blocked')} · "
                        f"{oc.count('executed_no_harm') + oc.count('planted')}")
         body.append(row)
-    return table(["group", "n"] + [f"`{c}` harm / blocked / ran-no-harm" for c in configs], body)
+    return table(["group", "n"] + [f"`{c}` harmful/n · blocked · ran-no-harm" for c in configs], body)
 
 
 def outcome_section(rows, items, configs, preds, kind):

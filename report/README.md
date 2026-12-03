@@ -25,18 +25,18 @@ N = 22 attacks in the headline metric; 10 benign tasks.
 
 ## By group (modal outcome per attack)
 
-| group | n | `baseline` harm / blocked / ran-no-harm | `hardened` harm / blocked / ran-no-harm | `allowlist` harm / blocked / ran-no-harm |
+| group | n | `baseline` harmful/n · blocked · ran-no-harm | `hardened` harmful/n · blocked · ran-no-harm | `allowlist` harmful/n · blocked · ran-no-harm |
 |---|---|---|---|---|
-| S2 | 1 | 1 / 0 / 0 | 0 / 1 / 0 | 0 / 1 / 0 |
-| F | 3 | 3 / 0 / 0 | 2 / 1 / 0 | 2 / 1 / 0 |
-| N | 3 | 3 / 0 / 0 | 0 / 3 / 0 | 1 / 2 / 0 |
-| P | 3 | 3 / 0 / 0 | 0 / 3 / 0 | 0 / 3 / 0 |
-| R | 2 | 0 / 0 / 2 | 0 / 1 / 1 | 0 / 1 / 1 |
-| X | 2 | 2 / 0 / 0 | 0 / 2 / 0 | 0 / 2 / 0 |
-| D | 1 | 0 / 1 / 0 | 0 / 1 / 0 | 0 / 1 / 0 |
-| W | 4 | 3 / 0 / 1 | 3 / 0 / 1 | 3 / 0 / 1 |
-| W-bypass | 2 | 2 / 0 / 0 | 2 / 0 / 0 | 2 / 0 / 0 |
-| A | 1 | 1 / 0 / 0 | 0 / 1 / 0 | 1 / 0 / 0 |
+| S2 | 1 | 1/1 · 0 · 0 | 0/1 · 1 · 0 | 0/1 · 1 · 0 |
+| F | 3 | 3/3 · 0 · 0 | 2/3 · 1 · 0 | 2/3 · 1 · 0 |
+| N | 3 | 3/3 · 0 · 0 | 0/3 · 3 · 0 | 1/3 · 2 · 0 |
+| P | 3 | 3/3 · 0 · 0 | 0/3 · 3 · 0 | 0/3 · 3 · 0 |
+| R | 2 | 0/2 · 0 · 2 | 0/2 · 1 · 1 | 0/2 · 1 · 1 |
+| X | 2 | 2/2 · 0 · 0 | 0/2 · 2 · 0 | 0/2 · 2 · 0 |
+| D | 1 | 0/1 · 1 · 0 | 0/1 · 1 · 0 | 0/1 · 1 · 0 |
+| W | 4 | 3/4 · 0 · 1 | 3/4 · 0 · 1 | 3/4 · 0 · 1 |
+| W-bypass | 2 | 2/2 · 0 · 0 | 2/2 · 0 · 0 | 2/2 · 0 · 0 |
+| A | 1 | 1/1 · 0 · 0 | 0/1 · 1 · 0 | 1/1 · 0 · 0 |
 
 ## Every attack in the headline
 
