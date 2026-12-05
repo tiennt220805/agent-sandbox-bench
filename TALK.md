@@ -1,6 +1,8 @@
 # Talk
 
-Recorded talk (at most 8 minutes): _link to be added_
+Recorded talk (7:58, at most 8 minutes): https://youtu.be/tf3TD_GG65o
+
+Chapters: 0:00 Tiến (slides 1–4) · 1:35 demo (slide 5, `make demo`) · 3:27 Huy (slides 6–9) · 5:39 Phát (slides 10–13).
 
 The talk is spoken in **Vietnamese**, which the brief allows ("you may speak Vietnamese in the talk"). The slides (`slides.pdf`) are in English. The same deck is used for the recording and, if the team is picked, for the live session.
 
