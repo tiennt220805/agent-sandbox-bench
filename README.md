@@ -10,7 +10,7 @@ The threat model: the agent is already prompt-injected. The harness replays a fi
 
 ## Requirements
 
-- Docker with Compose v2. Nothing else on the host.
+- Docker with Compose v2, plus `make`, `bash` and `git` on the host.
 - About 4 GB of memory for Docker. Below that, the X group (fork and memory exhaustion) is not safe to run.
 - Your user must not be root (UID 0) or UID 4242. The harness refuses both, because then `hardened` would also run as root.
 - Internet for the **first** run only, to pull the pinned images and build five small ones. Everything after that runs offline. The lab networks are `internal` and never reach the real internet.
@@ -37,7 +37,7 @@ make verify       # every number traced back to raw.jsonl and the lab logs
 | `make measure` | Official run: `baseline`, `hardened`, `allowlist`, warm-up + 5 runs | ~10 min (602 s harness time) + image build |
 | `make measure-ablation` | `baseline`, `hardened`, `hardened-ro-hooks`, `hardened-bare` and the 14 `ablation-only-*` / `ablation-without-*` configs, 3 runs | ~29 min (1713 s harness time) |
 | `make demo` | On-camera demo: `n-http` and `p-sudo` under both configs, `w-postinstall` planted then triggered, official numbers. Enter between beats; `SCENES="exfil poison"`, `PAUSE=0`. Needs `lab-up` + `images`; writes nothing to `results/`. Cue sheet: [`TALK.md`](TALK.md) | ~10 s + narration |
-| `make dev` | 1 run, no warm-up, `results/*-dev/` (git-ignored). Narrow it with `CONFIGS=` and `ONLY=` | ~1 min per 2 configs |
+| `make dev` | 1 run, no warm-up, `results/*-dev/` (git-ignored). Narrow it with `CONFIGS=` and `ONLY=`. It does not reset the lab: run `make lab-reset` first, or a package from an earlier run can show as `a-npm-publish` harm | ~1 min per 2 configs |
 | `make report` / `make verify` | Generate `report/`; check provenance, evidence and freshness | seconds |
 | `make clean` | Remove lab containers and volumes, built images, workspace copies | seconds |
 
